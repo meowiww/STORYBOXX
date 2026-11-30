@@ -61,7 +61,8 @@ public sealed class BookmarkRepository(
         else
         {
             var ids = bookmarks.Select(b => b.ContentId).Distinct().ToArray();
-            var movies = await db.Movies.AsNoTracking().Where(m => ids.Contains(m.Id))
+            var movies = await db.Movies.AsNoTracking()
+                .Where(m => ids.Contains(m.Id) && !m.IsSeries && m.SeriesId == null)
                 .ToDictionaryAsync(m => m.Id, ct);
             foreach (var bookmark in bookmarks)
             {

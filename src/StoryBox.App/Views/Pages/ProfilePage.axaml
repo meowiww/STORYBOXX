@@ -67,7 +67,7 @@
           </Grid>
         </Border>
 
-        <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="16">
+        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="16">
           <Border Classes="card" Padding="20">
             <StackPanel Spacing="5">
               <TextBlock Text="{loc:Tr profile.booksFinished}" Classes="eyebrow" FontSize="10" />
@@ -81,12 +81,6 @@
             </StackPanel>
           </Border>
           <Border Grid.Column="2" Classes="card" Padding="20">
-            <StackPanel Spacing="5">
-              <TextBlock Text="{loc:Tr profile.seriesWatched}" Classes="eyebrow" FontSize="10" />
-              <TextBlock Text="{Binding Statistics.SeriesWatched}" FontFamily="{DynamicResource SerifFont}" FontSize="34" />
-            </StackPanel>
-          </Border>
-          <Border Grid.Column="3" Classes="card" Padding="20">
             <StackPanel Spacing="5">
               <TextBlock Text="{loc:Tr profile.reviewsWritten}" Classes="eyebrow" FontSize="10" />
               <TextBlock Text="{Binding Statistics.Reviews}" FontFamily="{DynamicResource SerifFont}" FontSize="34" />

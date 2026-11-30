@@ -87,7 +87,7 @@ public sealed class GutendexService(
             if (item.TryGetProperty("copyright", out var crEl) && crEl.ValueKind == JsonValueKind.String)
             {
                 var crStr = crEl.GetString();
-                if (crStr.Length >= 4 && int.TryParse(crStr[..4], out int parsed)) copyright = parsed;
+                if (crStr is { Length: >= 4 } && int.TryParse(crStr[..4], out int parsed)) copyright = parsed;
             }
 
             string? coverUrl = item.TryGetProperty("formats", out var fmtEl) && fmtEl.ValueKind == JsonValueKind.Object

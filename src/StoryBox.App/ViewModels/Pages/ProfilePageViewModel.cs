@@ -107,7 +107,9 @@ public sealed partial class ProfilePageViewModel : PageViewModel
             var reading = await _progress.GetReadingHistoryAsync(null);
             var watching = await _progress.GetWatchingHistoryAsync(null);
             foreach (var display in reading) Activity.Add(new HistoryRowViewModel(display.Book, display.History, _images.Load(display.Book.CoverPath)));
-            foreach (var display in watching) Activity.Add(new HistoryRowViewModel(display.Movie, display.History, _images.Load(display.Movie.PosterPath)));
+            foreach (var display in watching)
+                if (!display.Movie.IsSeries && display.Movie.SeriesId is null)
+                    Activity.Add(new HistoryRowViewModel(display.Movie, display.History, _images.Load(display.Movie.PosterPath)));
             HasActivity = Activity.Count > 0;
             NoActivity = Activity.Count == 0;
         }

@@ -32,9 +32,9 @@ public sealed class LocalizationService : INotifyPropertyChanged
         ["shell.online"] = ("Online", "Онлайн"),
         ["shell.offline"] = ("Offline", "Офлайн"),
         ["shell.settingsTip"] = ("Settings", "Настройки"),
-        ["shell.searchTip"] = ("Search books, films, series, authors, directors…", "Поиск книг, фильмов, сериалов, авторов, режиссёров…"),
+        ["shell.searchTip"] = ("Search books, films, authors, directors…", "Поиск книг, фильмов, авторов, режиссёров…"),
         ["shell.searchPlaceholder"] = ("Search…", "Поиск…"),
-        ["shell.search.home"] = ("Search books, films and series…", "Поиск книг, фильмов и сериалов…"),
+        ["shell.search.home"] = ("Search books and movies…", "Поиск книг и фильмов…"),
         ["shell.search.books"] = ("Search books and authors…", "Поиск книг и авторов…"),
         ["shell.search.movies"] = ("Search films and directors…", "Поиск фильмов и режиссёров…"),
         ["shell.search.series"] = ("Search series…", "Поиск сериалов…"),
@@ -88,8 +88,8 @@ public sealed class LocalizationService : INotifyPropertyChanged
         ["auth.repeatPassword"] = ("Repeat the password", "Повторите пароль"),
         ["auth.passwordMin"] = ("At least 8 characters", "Не менее 8 символов"),
         ["auth.brandQuote"] = ("A quiet home for the stories you keep.", "Тихий дом для историй, которые вы храните."),
-        ["auth.brandBody"] = ("Books, films and series live together in one private library. Your progress, notes, bookmarks and reviews stay on this computer.",
-            "Книги, фильмы и сериалы живут вместе в одной личной библиотеке. Ваш прогресс, заметки, закладки и отзывы остаются на этом компьютере."),
+        ["auth.brandBody"] = ("Books and films live together in one private library. Your progress, notes, bookmarks and reviews stay on this computer.",
+            "Книги и фильмы живут вместе в одной личной библиотеке. Ваш прогресс, заметки, закладки и отзывы остаются на этом компьютере."),
         ["auth.localAccounts"] = ("Local accounts with private shelves", "Локальные аккаунты с личными полками"),
         ["auth.epub"] = ("EPUB and TXT reading with bookmarks and notes", "Чтение EPUB и TXT с закладками и заметками"),
         ["auth.playback"] = ("Embedded playback for films you own", "Встроенное воспроизведение ваших фильмов"),
@@ -122,7 +122,7 @@ public sealed class LocalizationService : INotifyPropertyChanged
 
         // Home
         ["home.heroTitle"] = ("Welcome to STORYBOX", "Добро пожаловать в STORYBOX"),
-        ["home.heroSubtitle"] = ("Your books, films and series — all in one place", "Твои книги, фильмы и сериалы — в одном месте"),
+        ["home.heroSubtitle"] = ("Your books and films — all in one place", "Твои книги и фильмы — в одном месте"),
         ["home.heroCta"] = ("To content", "К содержанию"),
         ["home.eyebrow"] = ("READ · WATCH · DISCOVER", "ЧИТАЙ · СМОТРИ · ОТКРЫВАЙ"),
         ["home.tasteTitle"] = ("Your taste", "Ваш вкус"),
@@ -239,9 +239,9 @@ public sealed class LocalizationService : INotifyPropertyChanged
         ["settings.page"] = ("Settings", "Настройки"),
         ["settings.reviews"] = ("YOUR REVIEWS", "ВАШИ ОТЗЫВЫ"),
         ["settings.reviewsTitle"] = ("What you have written", "Что вы написали"),
-        ["settings.reviewsHint"] = ("Every review you posted for a book, film or series. Edit or delete them here.", "Все отзывы, которые вы оставили к книгам, фильмам и сериалам. Редактируйте или удаляйте их здесь."),
+        ["settings.reviewsHint"] = ("Every review you posted for a book or film. Edit or delete them here.", "Все отзывы, которые вы оставили к книгам и фильмам. Редактируйте или удаляйте их здесь."),
         ["settings.reviewsEmpty"] = ("You have not written any reviews yet.", "Вы пока не написали ни одного отзыва."),
-        ["settings.reviewsEmptyHint"] = ("Open a book, film or series to share your thoughts. Your reviews stay on this computer.", "Откройте книгу, фильм или сериал, чтобы поделиться мнением. Ваши отзывы остаются на этом компьютере."),
+        ["settings.reviewsEmptyHint"] = ("Open a book or film to share your thoughts. Your reviews stay on this computer.", "Откройте книгу или фильм, чтобы поделиться мнением. Ваши отзывы остаются на этом компьютере."),
 
         // Profile
         ["profile.eyebrow"] = ("THE READER", "ЧИТАТЕЛЬ"),
@@ -854,7 +854,7 @@ public sealed class LocalizationService : INotifyPropertyChanged
         // Search
         ["search.eyebrow"] = ("DISCOVERY", "ОТКРЫТИЕ"),
         ["search.page"] = ("Search", "Поиск"),
-        ["search.subtitle"] = ("Search books, films, series, authors and directors.", "Ищите книги, фильмы, сериалы, авторов и режиссёров."),
+        ["search.subtitle"] = ("Search books, films, authors and directors.", "Ищите книги, фильмы, авторов и режиссёров."),
         ["search.empty"] = ("No results found", "Ничего не найдено"),
         ["search.emptyHint"] = ("Try another title, author or director.", "Попробуйте другое название, автора или режиссёра."),
         ["search.results"] = ("Results", "Результаты"),

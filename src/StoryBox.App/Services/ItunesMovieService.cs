@@ -80,7 +80,7 @@ public sealed class ItunesMovieService(
             if (item.TryGetProperty("releaseDate", out var rdEl) && rdEl.ValueKind == JsonValueKind.String)
             {
                 var dateStr = rdEl.GetString();
-                if (dateStr.Length >= 10 && DateTime.TryParse(dateStr[..10], out var parsed))
+                if (dateStr is { Length: >= 10 } && DateTime.TryParse(dateStr[..10], out var parsed))
                     releaseDate = parsed;
             }
             string? posterUrl = GetStringOrNull(item, "artworkUrl100")?.Replace("100x100", "600x600");
@@ -128,7 +128,7 @@ public sealed class ItunesMovieService(
             if (item.TryGetProperty("releaseDate", out var rdEl) && rdEl.ValueKind == JsonValueKind.String)
             {
                 var dateStr = rdEl.GetString();
-                if (dateStr.Length >= 10 && DateTime.TryParse(dateStr[..10], out var parsed))
+                if (dateStr is { Length: >= 10 } && DateTime.TryParse(dateStr[..10], out var parsed))
                     releaseDate = parsed;
             }
             string? posterUrl = GetStringOrNull(item, "artworkUrl100")?.Replace("100x100", "600x600");

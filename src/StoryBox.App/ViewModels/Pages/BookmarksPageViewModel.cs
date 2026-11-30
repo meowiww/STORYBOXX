@@ -125,15 +125,14 @@ public sealed partial class BookmarksPageViewModel : PageViewModel, IContextSear
         {
             var bookTask = _bookmarks.GetDisplayAsync(ContentType.Book, cts.Token);
             var movieTask = _bookmarks.GetDisplayAsync(ContentType.Movie, cts.Token);
-            var seriesTask = _bookmarks.GetDisplayAsync(ContentType.Series, cts.Token);
-            await Task.WhenAll(bookTask, movieTask, seriesTask);
+            await Task.WhenAll(bookTask, movieTask);
             if (cts.IsCancellationRequested) return;
 
-            var all = (await bookTask).Concat(await movieTask).Concat(await seriesTask)
+            var all = (await bookTask).Concat(await movieTask)
                 .OrderByDescending(d => d.Bookmark.CreatedAt)
                 .ToList();
             BookCount = all.Count(d => d.Bookmark.ContentType == ContentType.Book);
-            MovieCount = all.Count(d => d.Bookmark.ContentType != ContentType.Book);
+            MovieCount = all.Count(d => d.Bookmark.ContentType == ContentType.Movie);
             BookmarkCount = all.Count;
 
             string query = SearchQuery.Trim();

@@ -17,7 +17,7 @@
                   Command="{Binding RefreshCommand}" VerticalAlignment="Bottom" />
         </Grid>
 
-        <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="16">
+        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="16">
           <Border Classes="card" Padding="20">
             <StackPanel Spacing="5">
               <TextBlock Text="{loc:Tr library.booksKept}" Classes="eyebrow" FontSize="10" />
@@ -33,13 +33,6 @@
             </StackPanel>
           </Border>
           <Border Grid.Column="2" Classes="card" Padding="20">
-            <StackPanel Spacing="5">
-              <TextBlock Text="{loc:Tr library.seriesKept}" Classes="eyebrow" FontSize="10" />
-              <TextBlock Text="{Binding SeriesCount}" FontFamily="{DynamicResource SerifFont}" FontSize="34" />
-              <TextBlock Text="{loc:Tr library.inCinema}" Classes="caption" />
-            </StackPanel>
-          </Border>
-          <Border Grid.Column="3" Classes="card" Padding="20">
             <StackPanel Spacing="5">
               <TextBlock Text="{loc:Tr library.notes}" Classes="eyebrow" FontSize="10" />
               <TextBlock Text="{Binding NoteCount}" FontFamily="{DynamicResource SerifFont}" FontSize="34" />

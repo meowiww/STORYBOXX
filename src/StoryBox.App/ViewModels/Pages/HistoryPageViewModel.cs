@@ -178,7 +178,8 @@ public sealed partial class HistoryPageViewModel : PageViewModel, IContextSearch
             foreach (var display in await readingTask)
                 rows.Add(new HistoryRowViewModel(display.Book, display.History, _images.Load(display.Book.CoverPath)));
             foreach (var display in await watchingTask)
-                rows.Add(new HistoryRowViewModel(display.Movie, display.History, _images.Load(display.Movie.PosterPath)));
+                if (!display.Movie.IsSeries && display.Movie.SeriesId is null)
+                    rows.Add(new HistoryRowViewModel(display.Movie, display.History, _images.Load(display.Movie.PosterPath)));
 
             BookCount = rows.Count(r => r.IsBook);
             MovieCount = rows.Count(r => !r.IsBook);

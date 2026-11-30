@@ -140,9 +140,6 @@
           <Button Classes="shelf-chip" Classes.active="{Binding IsTasteFilms}"
                   Command="{Binding SetTasteFilterCommand}" CommandParameter="Films"
                   Content="{loc:Tr common.films}" />
-          <Button Classes="shelf-chip" Classes.active="{Binding IsTasteSeries}"
-                  Command="{Binding SetTasteFilterCommand}" CommandParameter="Series"
-                  Content="{loc:Tr common.series}" />
         </StackPanel>
 
         <!-- Helper: shelf visibility follows the taste filter -->
@@ -196,36 +193,6 @@
             </Grid>
             <ScrollViewer HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
               <ItemsControl ItemsSource="{Binding PopularMovies}">
-                <ItemsControl.ItemsPanel>
-                  <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="18" /></ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
-                <ItemsControl.ItemTemplate>
-                  <DataTemplate>
-                    <controls:HomeMovieCard DataContext="{Binding}" />
-                  </DataTemplate>
-                </ItemsControl.ItemTemplate>
-              </ItemsControl>
-            </ScrollViewer>
-          </StackPanel>
-
-          <!-- Popular series -->
-          <StackPanel Spacing="14" IsVisible="{Binding IsTasteAllOrSeries}">
-            <Grid ColumnDefinitions="*,Auto">
-              <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Bottom">
-                <TextBlock Text="{loc:Tr home.popularSeries}" Classes="section-title" FontSize="20"
-                           FontWeight="SemiBold" VerticalAlignment="Bottom" />
-                <TextBlock Text="{loc:Tr home.shelfSeriesSubtitle}" Classes="caption" FontSize="12.5"
-                           VerticalAlignment="Bottom" Margin="0,2,0,0" />
-              </StackPanel>
-              <Button Grid.Column="1" Classes="ghost" Command="{Binding BrowseSeriesCommand}" Padding="8,6">
-                <StackPanel Orientation="Horizontal" Spacing="6">
-                  <TextBlock Text="{loc:Tr home.seeAll}" FontSize="12.5" VerticalAlignment="Center" />
-                  <PathIcon Data="{StaticResource IconArrowRight}" Width="12" Height="12" VerticalAlignment="Center" />
-                </StackPanel>
-              </Button>
-            </Grid>
-            <ScrollViewer HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
-              <ItemsControl ItemsSource="{Binding PopularSeries}">
                 <ItemsControl.ItemsPanel>
                   <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="18" /></ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>

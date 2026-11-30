@@ -122,7 +122,7 @@ public partial class HomePageViewModel(
     [RelayCommand]
     private void SetTasteFilter(string? filter)
     {
-        _tasteFilter = filter is "Books" or "Films" or "Series" ? filter : "All";
+        _tasteFilter = filter is "Books" or "Films" ? filter : "All";
         OnPropertyChanged(nameof(IsTasteAll));
         OnPropertyChanged(nameof(IsTasteBooks));
         OnPropertyChanged(nameof(IsTasteFilms));
@@ -170,17 +170,9 @@ public partial class HomePageViewModel(
             foreach (var movie in await movies.GetPopularAsync(PopularMoviesCount))
                 PopularMovies.Add(cards.CreateMovie(movie, state));
 
-            PopularSeries.Clear();
-            foreach (var series in await movies.GetPopularSeriesAsync(PopularSeriesCount))
-                PopularSeries.Add(cards.CreateMovie(series, state));
-
             NewMovies.Clear();
             foreach (var movie in await movies.GetRecentlyAddedAsync(NewMoviesCount))
                 NewMovies.Add(cards.CreateMovie(movie, state));
-
-            NewSeries.Clear();
-            foreach (var series in await movies.GetNewSeriesAsync(NewSeriesCount))
-                NewSeries.Add(cards.CreateMovie(series, state));
 
             NewBooks.Clear();
             foreach (var book in await books.GetRecentlyAddedAsync(NewBooksCount))
@@ -222,8 +214,6 @@ public partial class HomePageViewModel(
             _tasteBooks.AddRange(RecommendedBooks.Count > 0 ? RecommendedBooks : PopularBooks);
             _tasteFilms.Clear();
             _tasteFilms.AddRange(RecommendedMovies.Count > 0 ? RecommendedMovies : PopularMovies);
-            _tasteSeries.Clear();
-            _tasteSeries.AddRange(PopularSeries.Count > 0 ? PopularSeries : NewSeries);
             RebuildTaste();
 
             HeroImage = PopularBooks.FirstOrDefault()?.CoverImage ?? PopularMovies.FirstOrDefault()?.PosterImage;

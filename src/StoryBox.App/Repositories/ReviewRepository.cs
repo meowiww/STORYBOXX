@@ -86,7 +86,9 @@ public sealed class ReviewRepository(IDbContextFactory<StoryBoxDbContext> factor
         var bookIds = reviews.Where(r => r.ContentType == ContentType.Book).Select(r => r.ContentId).Distinct().ToArray();
         var movieIds = reviews.Where(r => r.ContentType == ContentType.Movie).Select(r => r.ContentId).Distinct().ToArray();
         var books = await db.Books.AsNoTracking().Where(b => bookIds.Contains(b.Id)).ToDictionaryAsync(b => b.Id, ct);
-        var movies = await db.Movies.AsNoTracking().Where(m => movieIds.Contains(m.Id)).ToDictionaryAsync(m => m.Id, ct);
+        var movies = await db.Movies.AsNoTracking()
+            .Where(m => movieIds.Contains(m.Id) && !m.IsSeries && m.SeriesId == null)
+            .ToDictionaryAsync(m => m.Id, ct);
 
         var result = new List<ReviewDisplay>();
         foreach (var review in reviews)

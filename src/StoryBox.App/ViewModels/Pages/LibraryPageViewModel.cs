@@ -114,7 +114,6 @@ public sealed partial class LibraryPageViewModel : PageViewModel, IContextSearch
         ("WantToRead", "library.catWantToRead"),
         ("Watching", "library.catWatching"),
         ("CompletedMovies", "library.catCompletedMovies"),
-        ("WatchingSeries", "library.catWatchingSeries"),
         ("Favorites", "library.catFavorites")
     ];
 
@@ -229,7 +228,6 @@ public sealed partial class LibraryPageViewModel : PageViewModel, IContextSearch
         "WantToRead" => row.IsBook && row.Status == LibraryStatuses.WantToRead,
         "Watching" => row.IsMovie && row.Status == LibraryStatuses.CurrentlyWatching,
         "CompletedMovies" => row.IsMovie && row.Status == LibraryStatuses.Watched,
-        "WatchingSeries" => row.IsSeries && row.Status == LibraryStatuses.CurrentlyWatching,
         "Favorites" => row.IsFavorite,
         _ => true
     };
@@ -251,7 +249,7 @@ public sealed partial class LibraryPageViewModel : PageViewModel, IContextSearch
             await Task.WhenAll(libraryTask, notesTask, booksProgressTask, moviesProgressTask);
             if (cts.IsCancellationRequested) return;
 
-            var library = await libraryTask;
+            var library = (await libraryTask).Where(l => l.ContentType != ContentType.Series).ToList();
             var bookProgress = (await booksProgressTask)
                 .GroupBy(p => p.Book.Id).ToDictionary(g => g.Key, g => g.First().History);
             var movieProgress = (await moviesProgressTask)
@@ -259,19 +257,16 @@ public sealed partial class LibraryPageViewModel : PageViewModel, IContextSearch
 
             var bookIds = library.Where(l => l.ContentType == ContentType.Book).Select(l => l.ContentId).ToList();
             var movieIds = library.Where(l => l.ContentType == ContentType.Movie).Select(l => l.ContentId).ToList();
-            var seriesIds = library.Where(l => l.ContentType == ContentType.Series).Select(l => l.ContentId).ToList();
             var booksTask = _books.GetByIdsAsync(bookIds, cts.Token);
-            var moviesTask = _movies.GetByIdsAsync(movieIds.Concat(seriesIds).Distinct(), cts.Token);
+            var moviesTask = _movies.GetByIdsAsync(movieIds.Distinct(), cts.Token);
             var bookFavTask = _library.GetFavoriteIdsAsync(ContentType.Book, cts.Token);
             var movieFavTask = _library.GetFavoriteIdsAsync(ContentType.Movie, cts.Token);
-            var seriesFavTask = _library.GetFavoriteIdsAsync(ContentType.Series, cts.Token);
-            await Task.WhenAll(booksTask, moviesTask, bookFavTask, movieFavTask, seriesFavTask);
+            await Task.WhenAll(booksTask, moviesTask, bookFavTask, movieFavTask);
 
             var books = (await booksTask).ToDictionary(b => b.Id);
             var movies = (await moviesTask).ToDictionary(m => m.Id);
             var bookFavorites = await bookFavTask;
             var movieFavorites = await movieFavTask;
-            var seriesFavorites = await seriesFavTask;
 
             var bookStatusOptions = LibraryStatuses.ForBooks.Select(s => new StatusOption(s)).ToList();
             var filmStatusOptions = LibraryStatuses.ForMovies.Select(s => new StatusOption(s)).ToList();
@@ -291,15 +286,13 @@ public sealed partial class LibraryPageViewModel : PageViewModel, IContextSearch
                             history.LastPage, Math.Max(1, history.TotalPages), history.ProgressPercent.ToString("0")),
                         bookStatusOptions, bookFavorites.Contains(book.Id), SaveStatusAsync));
                 }
-                else if (item.ContentType is ContentType.Movie or ContentType.Series
-                         && movies.TryGetValue(item.ContentId, out var movie))
+                else if (item.ContentType == ContentType.Movie
+                         && movies.TryGetValue(item.ContentId, out var movie)
+                         && !movie.IsSeries && movie.SeriesId is null)
                 {
                     movieProgress.TryGetValue(movie.Id, out var history);
-                    bool isSeries = item.ContentType == ContentType.Series;
-                    string meta = isSeries
-                        ? $"{movie.YearText} · {movie.Genre} · {movie.Network ?? movie.Genre}"
-                        : $"{movie.YearText} · {movie.Genre} · {movie.RuntimeText}";
-                    rows.Add(new LibraryRowViewModel(item, item.ContentType, movie.Id, movie.Title,
+                    string meta = $"{movie.YearText} · {movie.Genre} · {movie.RuntimeText}";
+                    rows.Add(new LibraryRowViewModel(item, ContentType.Movie, movie.Id, movie.Title,
                         string.Format(LocalizationService.Instance.T("library.directedBy"), movie.Director),
                         meta,
                         movie.PosterPath, _images.Load(movie.PosterPath),
@@ -308,7 +301,7 @@ public sealed partial class LibraryPageViewModel : PageViewModel, IContextSearch
                             TimeSpan.FromSeconds(history.LastPosition).ToString(@"hh\:mm\:ss"),
                             history.ProgressPercent.ToString("0")),
                         filmStatusOptions,
-                        (isSeries ? seriesFavorites : movieFavorites).Contains(movie.Id), SaveStatusAsync));
+                        movieFavorites.Contains(movie.Id), SaveStatusAsync));
                 }
             }
 
@@ -340,8 +333,10 @@ public sealed partial class LibraryPageViewModel : PageViewModel, IContextSearch
                 ? LocalizationService.Instance.T("library.resultOne")
                 : string.Format(LocalizationService.Instance.T("library.resultMany"), Items.Count);
             BookCount = library.Count(l => l.ContentType == ContentType.Book);
-            MovieCount = library.Count(l => l.ContentType == ContentType.Movie);
-            SeriesCount = library.Count(l => l.ContentType == ContentType.Series);
+            MovieCount = library.Count(l => l.ContentType == ContentType.Movie
+                && movies.TryGetValue(l.ContentId, out var countedMovie)
+                && !countedMovie.IsSeries && countedMovie.SeriesId is null);
+            SeriesCount = 0;
 
             Notes.Clear();
             foreach (var note in await notesTask) Notes.Add(note);

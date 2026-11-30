@@ -34,7 +34,7 @@ public static class PageKeyInfo
 
     public static IReadOnlyList<PageKey> SidebarOrder { get; } =
     [
-        PageKey.Home, PageKey.Books, PageKey.Movies, PageKey.Series, PageKey.Library,
+        PageKey.Home, PageKey.Books, PageKey.Movies, PageKey.Library,
         PageKey.Bookmarks, PageKey.History, PageKey.Profile, PageKey.Settings
     ];
 }
