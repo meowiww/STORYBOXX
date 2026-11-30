@@ -1,0 +1,280 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:StoryBox.Views.Controls"
+              xmlns:loc="using:StoryBox.Localization"
+             x:Class="StoryBox.Views.Pages.MovieDetailsPage">
+  <Grid RowDefinitions="Auto,*">
+    <Border Grid.Row="0" Background="{DynamicResource AppBackground}" BorderBrush="{DynamicResource DividerSoft}"
+            BorderThickness="0,0,0,1" Padding="32,12">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <Button Classes="secondary" Command="{Binding BackCommand}" Padding="12,7">
+          <StackPanel Orientation="Horizontal" Spacing="7">
+            <PathIcon Data="{StaticResource IconArrowLeft}" Width="14" Height="14" />
+            <TextBlock Text="Back" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+        <TextBlock Grid.Column="1" Text="FILM" Classes="eyebrow" VerticalAlignment="Center" Margin="18,0,0,0" />
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
+          <Button Classes="secondary" Content="View source" Command="{Binding OpenSourceCommand}"
+                  IsVisible="{Binding HasSource}" />
+          <Button Classes="mini" Classes.favorite="{Binding IsFavorite}" Width="36" Height="36" CornerRadius="18"
+                  Command="{Binding ToggleFavoriteCommand}" ToolTip.Tip="Toggle favourite">
+            <PathIcon Data="{StaticResource IconHeart}" Width="16" Height="16" />
+          </Button>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+      <StackPanel Margin="40,28,40,56" Spacing="30" MaxWidth="1440" HorizontalAlignment="Stretch">
+
+        <Border IsVisible="{Binding HasError}" Background="{DynamicResource DangerSoft}" CornerRadius="10" Padding="14,12">
+          <TextBlock Text="{Binding ErrorMessage}" Foreground="{DynamicResource Danger}" TextWrapping="Wrap" />
+        </Border>
+
+        <Grid ColumnDefinitions="330,*" ColumnSpacing="38">
+          <Border Width="330" Height="495" CornerRadius="14" ClipToBounds="True"
+                  Background="{DynamicResource Sidebar}" BoxShadow="0 18 40 0 #40000000">
+            <Grid>
+              <StackPanel VerticalAlignment="Center" Margin="26" Spacing="10" IsVisible="{Binding !HasPoster}">
+                <TextBlock Text="STORYBOX CINEMA" Classes="eyebrow" HorizontalAlignment="Center"
+                           Foreground="{DynamicResource SidebarMuted}" />
+                <TextBlock Text="{Binding Movie.Title}" Classes="serif" FontSize="26" TextWrapping="Wrap"
+                           TextAlignment="Center" MaxLines="5" Foreground="{DynamicResource SidebarText}" />
+                <TextBlock Text="{Binding Movie.YearText}" Classes="caption" TextAlignment="Center"
+                           Foreground="{DynamicResource SidebarMuted}" />
+              </StackPanel>
+              <Image Source="{Binding PosterImage}" Stretch="UniformToFill" />
+            </Grid>
+          </Border>
+
+          <StackPanel Grid.Column="1" Spacing="16" VerticalAlignment="Center">
+            <Border Background="{DynamicResource AppBackgroundAlt}" CornerRadius="8" Padding="9,4" HorizontalAlignment="Left">
+              <TextBlock Text="{Binding DemoLabel}" Classes="eyebrow" FontSize="10" />
+            </Border>
+
+            <StackPanel Spacing="6">
+              <TextBlock Text="{Binding Movie.Title}" Classes="display" TextWrapping="Wrap" MaxWidth="860" />
+              <TextBlock Text="{Binding DirectorLine}" FontFamily="{DynamicResource SerifFont}" FontSize="18"
+                         Foreground="{DynamicResource TextSecondary}" />
+            </StackPanel>
+
+            <WrapPanel>
+              <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Divider}" BorderThickness="1"
+                      CornerRadius="8" Padding="10,5" Margin="0,0,8,8">
+                <TextBlock Text="{Binding YearLine}" Classes="caption" />
+              </Border>
+              <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Divider}" BorderThickness="1"
+                      CornerRadius="8" Padding="10,5" Margin="0,0,8,8">
+                <TextBlock Text="{Binding GenreLine}" Classes="caption" />
+              </Border>
+              <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Divider}" BorderThickness="1"
+                      CornerRadius="8" Padding="10,5" Margin="0,0,8,8">
+                <TextBlock Text="{Binding RuntimeLine}" Classes="caption" />
+              </Border>
+              <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Divider}" BorderThickness="1"
+                      CornerRadius="8" Padding="10,5" Margin="0,0,8,8">
+                <TextBlock Text="{Binding Movie.Country}" Classes="caption" />
+              </Border>
+              <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Divider}" BorderThickness="1"
+                      CornerRadius="8" Padding="10,5" Margin="0,0,8,8" IsVisible="{Binding HasLanguageLine}">
+                <TextBlock Text="{Binding LanguageLine}" Classes="caption" />
+              </Border>
+              <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Divider}" BorderThickness="1"
+                      CornerRadius="8" Padding="10,5" Margin="0,0,8,8" IsVisible="{Binding HasEndedDateLine}">
+                <TextBlock Text="{Binding EndedDateLine}" Classes="caption" />
+              </Border>
+              <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Divider}" BorderThickness="1"
+                      CornerRadius="8" Padding="10,5" Margin="0,0,8,8" IsVisible="{Binding HasStatusLine}">
+                <TextBlock Text="{Binding StatusLine}" Classes="caption" />
+              </Border>
+            </WrapPanel>
+
+            <StackPanel Orientation="Horizontal" Spacing="18" IsVisible="{Binding HasSeasonCountText}">
+              <TextBlock Text="{Binding SeasonCountText}" Classes="caption" VerticalAlignment="Center" />
+            </StackPanel>
+
+            <StackPanel Orientation="Horizontal" Spacing="18">
+              <TextBlock Text="{Binding RatingLine}" Classes="stars" FontSize="15" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding BookmarksCountText}" Classes="caption" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding CastLine}" Classes="caption" VerticalAlignment="Center"
+                         TextTrimming="CharacterEllipsis" MaxLines="1" MaxWidth="420" />
+            </StackPanel>
+
+            <Border IsVisible="{Binding HasProgress}" Background="{DynamicResource Surface}" CornerRadius="10" Padding="14">
+              <StackPanel Spacing="7">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Text="Your progress" FontSize="12" FontWeight="SemiBold" />
+                  <TextBlock Grid.Column="1" Text="{Binding ProgressLine}" Classes="caption" />
+                </Grid>
+                <ProgressBar Value="{Binding ProgressPercent}" Maximum="100" />
+              </StackPanel>
+            </Border>
+
+            <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,4,0,0">
+              <Button Classes="primary" Command="{Binding PlayCommand}" MinWidth="160" Padding="22,11">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <PathIcon Data="{StaticResource IconPlay}" Width="15" Height="15" />
+                  <TextBlock Text="{Binding PlayLabel}" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+              <Button Classes="secondary" Content="Attach video" Command="{Binding AttachVideoCommand}" />
+              <Button Classes="secondary" Content="Add to My Library" Command="{Binding AddToLibraryCommand}"
+                      IsVisible="{Binding !IsInLibrary}" />
+              <ComboBox ItemsSource="{Binding StatusOptions}" SelectedItem="{Binding LibraryStatus}"
+                        IsVisible="{Binding IsInLibrary}" MinWidth="170" />
+            </StackPanel>
+            <TextBlock Text="{Binding StatusMessage}" Classes="caption" Foreground="{DynamicResource Success}" />
+            <TextBlock Text="{Binding VideoNote}" Classes="caption" TextWrapping="Wrap" MaxWidth="820" />
+
+            <Border Classes="divider" />
+            <TextBlock Text="{Binding Movie.Description}" IsVisible="{Binding HasDescription}"
+                       TextWrapping="Wrap" LineHeight="24" FontSize="14" Foreground="{DynamicResource TextSecondary}"
+                       MaxWidth="880" />
+            <Border IsVisible="{Binding HasOfficialSiteLine}" Classes="divider" Margin="0,8,0,0" />
+            <Button Classes="ghost" Content="{Binding OfficialSiteLine}" IsVisible="{Binding HasOfficialSiteLine}"
+                    Command="{Binding OpenOfficialSiteCommand}" ToolTip.Tip="{loc:Tr movieDetails.officialSite}"
+                    Margin="0,4,0,0" HorizontalAlignment="Left" />
+            <Border Background="{DynamicResource WarningSoft}" CornerRadius="8" Padding="12">
+              <TextBlock Text="{Binding LicensingNote}" FontSize="11.5" TextWrapping="Wrap"
+                         Foreground="{DynamicResource Warning}" />
+            </Border>
+          </StackPanel>
+        </Grid>
+
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="26">
+          <Border Classes="card" Padding="24">
+            <StackPanel Spacing="14">
+              <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="3">
+                  <TextBlock Text="BOOKMARKS" Classes="eyebrow" />
+                  <TextBlock Text="Saved moments" Classes="section-title" FontSize="20" />
+                </StackPanel>
+                <Button Grid.Column="1" Classes="secondary" Content="Add bookmark" Command="{Binding AddBookmarkCommand}" />
+              </Grid>
+              <TextBlock Text="No bookmarks yet. Mark a moment while watching to return to it."
+                         Classes="caption" TextWrapping="Wrap" IsVisible="{Binding !HasBookmarks}" />
+              <ItemsControl ItemsSource="{Binding Bookmarks}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Border BorderBrush="{DynamicResource DividerSoft}" BorderThickness="0,0,0,1" Padding="0,10">
+                      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                        <StackPanel Spacing="4">
+                          <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="13" />
+                          <StackPanel Orientation="Horizontal" Spacing="9">
+                            <TextBlock Text="{Binding PositionText}" Classes="caption" Foreground="{DynamicResource Accent}" />
+                            <TextBlock Text="{Binding DateText}" Classes="caption" />
+                          </StackPanel>
+                        </StackPanel>
+                        <Button Grid.Column="1" Classes="ghost" Content="Play"
+                                Command="{Binding $parent[ItemsControl].DataContext.OpenBookmarkCommand}"
+                                CommandParameter="{Binding}" />
+                        <Button Grid.Column="2" Classes="icon" Width="30" Height="30" CornerRadius="15"
+                                Command="{Binding $parent[ItemsControl].DataContext.DeleteBookmarkCommand}"
+                                CommandParameter="{Binding}" ToolTip.Tip="Delete bookmark">
+                          <PathIcon Data="{StaticResource IconTrash}" Width="14" Height="14" />
+                        </Button>
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
+
+          <Border Grid.Column="1" Classes="card" Padding="24">
+            <StackPanel Spacing="14">
+              <StackPanel Spacing="3">
+                <TextBlock Text="YOUR REVIEW" Classes="eyebrow" />
+                <TextBlock Text="A private note for the shelf" Classes="section-title" FontSize="20" />
+              </StackPanel>
+              <TextBlock Text="Ratings and reviews are yours alone and remain on this device."
+                         Classes="caption" TextWrapping="Wrap" />
+              <StackPanel Orientation="Horizontal" Spacing="3">
+                <Button Classes="icon" Content="★" Command="{Binding SetRatingCommand}" CommandParameter="1" FontSize="21" Foreground="{DynamicResource StarBrush}" />
+                <Button Classes="icon" Content="★" Command="{Binding SetRatingCommand}" CommandParameter="2" FontSize="21" Foreground="{DynamicResource StarBrush}" />
+                <Button Classes="icon" Content="★" Command="{Binding SetRatingCommand}" CommandParameter="3" FontSize="21" Foreground="{DynamicResource StarBrush}" />
+                <Button Classes="icon" Content="★" Command="{Binding SetRatingCommand}" CommandParameter="4" FontSize="21" Foreground="{DynamicResource StarBrush}" />
+                <Button Classes="icon" Content="★" Command="{Binding SetRatingCommand}" CommandParameter="5" FontSize="21" Foreground="{DynamicResource StarBrush}" />
+                <TextBlock Text="{Binding ReviewStars}" Classes="stars" FontSize="16" VerticalAlignment="Center" Margin="8,0,0,0" />
+              </StackPanel>
+              <TextBox Text="{Binding ReviewText, Mode=TwoWay}" Watermark="What did this film leave with you?"
+                       AcceptsReturn="True" TextWrapping="Wrap" MinHeight="100" MaxLength="2000"
+                       VerticalContentAlignment="Top" />
+              <StackPanel Orientation="Horizontal" Spacing="10">
+                <Button Classes="primary" Content="Save review" Command="{Binding SaveReviewCommand}" />
+                <Button Classes="ghost" Content="Delete review" Command="{Binding DeleteReviewCommand}"
+                        IsVisible="{Binding HasReview}" />
+              </StackPanel>
+            </StackPanel>
+          </Border>
+        </Grid>
+
+        <StackPanel Spacing="14" IsVisible="{Binding HasRelated}">
+          <StackPanel Spacing="3">
+            <TextBlock Text="MORE LIKE THIS" Classes="eyebrow" />
+            <TextBlock Text="From the same shelf" Classes="section-title" />
+          </StackPanel>
+          <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+            <ItemsControl ItemsSource="{Binding Related}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="20" /></ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate><controls:MovieCard /></DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </StackPanel>
+
+        <!-- Seasons and episodes -->
+        <StackPanel Spacing="14" IsVisible="{Binding HasEpisodes}">
+          <StackPanel Spacing="3">
+            <TextBlock Text="{loc:Tr movieDetails.episodes}" Classes="eyebrow" />
+            <TextBlock Text="{loc:Tr movieDetails.episodesTitle}" Classes="section-title" />
+          </StackPanel>
+
+          <!-- Season selector -->
+          <Border Classes="card" Padding="20" IsVisible="{Binding HasSeasons}">
+            <Grid ColumnDefinitions="Auto,*">
+              <TextBlock Text="{loc:Tr movieDetails.seasons}" Classes="caption" FontWeight="SemiBold" VerticalAlignment="Center" />
+              <ComboBox Grid.Column="1" ItemsSource="{Binding Seasons}" SelectedItem="{Binding SelectedSeasonNumber}" HorizontalAlignment="Stretch" />
+            </Grid>
+          </Border>
+
+          <!-- Episode list -->
+          <Border Classes="card" Padding="20">
+            <StackPanel Spacing="10">
+              <TextBlock Text="{Binding SeasonHeader}" Classes="caption" FontWeight="SemiBold" />
+              <ItemsControl ItemsSource="{Binding SeasonEpisodes}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Border BorderBrush="{DynamicResource DividerSoft}" BorderThickness="0,0,0,1" Padding="0,10">
+                      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                        <TextBlock Text="{Binding EpisodeNumber, StringFormat='E{0}'}" Classes="caption" Foreground="{DynamicResource Accent}" Width="50" />
+                        <StackPanel>
+                          <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                          <TextBlock Text="{Binding ReleaseDate, StringFormat='dd MMM yyyy'}" Classes="caption" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding RuntimeText}" Classes="caption" VerticalAlignment="Center" />
+                          <Button Classes="ghost" Content="{loc:Tr movieDetails.play}" Command="{Binding $parent[ItemsControl].DataContext.PlayEpisodeCommand}" CommandParameter="{Binding}" ToolTip.Tip="{loc:Tr movieDetails.playEpisode}" />
+                        </StackPanel>
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <TextBlock Text="{loc:Tr movieDetails.noEpisodes}" Classes="caption" IsVisible="{Binding !HasSeasonEpisodes}" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
+
+    <ProgressBar Grid.Row="1" IsIndeterminate="True" IsVisible="{Binding IsBusy}" Height="2" VerticalAlignment="Top" />
+  </Grid>
+</UserControl>
+
+
+

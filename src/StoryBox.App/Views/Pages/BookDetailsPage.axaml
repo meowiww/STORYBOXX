@@ -1,0 +1,256 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:StoryBox.Localization"
+             xmlns:controls="using:StoryBox.Views.Controls"
+             x:Class="StoryBox.Views.Pages.BookDetailsPage">
+  <Grid RowDefinitions="Auto,*">
+    <Border Grid.Row="0" Background="{DynamicResource AppBackground}" BorderBrush="{DynamicResource DividerSoft}"
+            BorderThickness="0,0,0,1" Padding="32,12">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <Button Classes="secondary" Command="{Binding BackCommand}" Padding="12,7">
+          <StackPanel Orientation="Horizontal" Spacing="7">
+            <PathIcon Data="{StaticResource IconArrowLeft}" Width="14" Height="14" />
+            <TextBlock Text="{loc:Tr bookDetails.back}" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+        <TextBlock Grid.Column="1" Text="{loc:Tr bookDetails.book}" Classes="eyebrow" VerticalAlignment="Center" Margin="18,0,0,0" />
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
+          <Button Classes="secondary" Content="{loc:Tr bookDetails.viewSource}" Command="{Binding OpenSourceCommand}"
+                  IsVisible="{Binding HasSource}" />
+          <Button Classes="mini" Classes.favorite="{Binding IsFavorite}" Width="36" Height="36" CornerRadius="18"
+                  Command="{Binding ToggleFavoriteCommand}" ToolTip.Tip="{loc:Tr bookDetails.toggleFavourite}">
+            <PathIcon Data="{StaticResource IconHeart}" Width="16" Height="16" />
+          </Button>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+      <StackPanel Margin="40,28,40,56" Spacing="30" MaxWidth="1440" HorizontalAlignment="Stretch">
+
+        <Border IsVisible="{Binding HasError}" Background="{DynamicResource DangerSoft}" CornerRadius="10" Padding="14,12">
+          <TextBlock Text="{Binding ErrorMessage}" Foreground="{DynamicResource Danger}" TextWrapping="Wrap" />
+        </Border>
+
+        <Grid ColumnDefinitions="330,*" ColumnSpacing="38">
+          <Border Width="330" Height="495" CornerRadius="14" ClipToBounds="True"
+                  Background="{DynamicResource AccentSoft}" BoxShadow="0 18 40 0 #30000000">
+            <Grid>
+              <StackPanel VerticalAlignment="Center" Margin="26" Spacing="10" IsVisible="{Binding !HasCover}">
+                <TextBlock Text="STORYBOX CLASSICS" Classes="eyebrow" HorizontalAlignment="Center" />
+                <TextBlock Text="{Binding Book.Title}" Classes="serif" FontSize="26" TextWrapping="Wrap"
+                           TextAlignment="Center" MaxLines="5" />
+                <TextBlock Text="{Binding Book.Author}" Classes="caption" TextAlignment="Center" />
+              </StackPanel>
+              <Image Source="{Binding CoverImage}" Stretch="UniformToFill" />
+            </Grid>
+          </Border>
+
+          <StackPanel Grid.Column="1" Spacing="16" VerticalAlignment="Center">
+            <Border Background="{DynamicResource AppBackgroundAlt}" CornerRadius="8" Padding="9,4" HorizontalAlignment="Left">
+              <TextBlock Text="{Binding DemoLabel}" Classes="eyebrow" FontSize="10" />
+            </Border>
+
+            <StackPanel Spacing="6">
+              <TextBlock Text="{Binding Book.Title}" Classes="display" TextWrapping="Wrap" MaxWidth="860" />
+              <TextBlock Text="{Binding AuthorLine}" FontFamily="{DynamicResource SerifFont}" FontSize="18"
+                         Foreground="{DynamicResource TextSecondary}" />
+            </StackPanel>
+
+            <WrapPanel>
+              <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Divider}" BorderThickness="1"
+                      CornerRadius="8" Padding="10,5" Margin="0,0,8,8">
+                <TextBlock Text="{Binding YearLine}" Classes="caption" />
+              </Border>
+              <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Divider}" BorderThickness="1"
+                      CornerRadius="8" Padding="10,5" Margin="0,0,8,8">
+                <TextBlock Text="{Binding GenreLine}" Classes="caption" />
+              </Border>
+              <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Divider}" BorderThickness="1"
+                      CornerRadius="8" Padding="10,5" Margin="0,0,8,8">
+                <TextBlock Text="{Binding PagesLine}" Classes="caption" />
+              </Border>
+              <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Divider}" BorderThickness="1"
+                      CornerRadius="8" Padding="10,5" Margin="0,0,8,8">
+                <TextBlock Text="{Binding TextFormatLine}" Classes="caption" />
+              </Border>
+            </WrapPanel>
+
+            <StackPanel Orientation="Horizontal" Spacing="18">
+              <TextBlock Text="{Binding RatingLine}" Classes="stars" FontSize="15" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding BookmarksCountText}" Classes="caption" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding NotesCountText}" Classes="caption" VerticalAlignment="Center" />
+            </StackPanel>
+
+            <Border IsVisible="{Binding HasProgress}" Background="{DynamicResource Surface}" CornerRadius="10" Padding="14">
+              <StackPanel Spacing="7">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Text="{loc:Tr bookDetails.yourProgress}" FontSize="12" FontWeight="SemiBold" />
+                  <TextBlock Grid.Column="1" Text="{Binding ProgressLine}" Classes="caption" />
+                </Grid>
+                <ProgressBar Value="{Binding ProgressPercent}" Maximum="100" />
+              </StackPanel>
+            </Border>
+
+            <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,4,0,0">
+              <Button Classes="primary" Command="{Binding ReadCommand}" MinWidth="170" Padding="22,11">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <PathIcon Data="{StaticResource IconBookOpen}" Width="16" Height="16" />
+                  <TextBlock Text="{Binding ReadLabel}" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+              <Button Classes="secondary" Content="{loc:Tr bookDetails.addToLibrary}" Command="{Binding AddToLibraryCommand}"
+                      IsVisible="{Binding !IsInLibrary}" />
+              <ComboBox ItemsSource="{Binding StatusOptions}" SelectedItem="{Binding SelectedStatusOption, Mode=TwoWay}"
+                        IsVisible="{Binding IsInLibrary}" MinWidth="170">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate>
+                    <TextBlock Text="{Binding Label}" />
+                  </DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+            </StackPanel>
+            <TextBlock Text="{Binding StatusMessage}" Classes="caption" Foreground="{DynamicResource Success}" />
+
+            <Border Classes="divider" />
+            <TextBlock Text="{Binding Book.Description}" IsVisible="{Binding HasDescription}"
+                       TextWrapping="Wrap" LineHeight="24" FontSize="14" Foreground="{DynamicResource TextSecondary}"
+                       MaxWidth="880" />
+          </StackPanel>
+        </Grid>
+
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="26">
+          <!-- Notes -->
+          <Border Classes="card" Padding="24">
+            <StackPanel Spacing="14">
+              <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="3">
+                  <TextBlock Text="{loc:Tr bookDetails.yourNotes}" Classes="eyebrow" />
+                  <TextBlock Text="{loc:Tr bookDetails.notesTitle}" Classes="section-title" FontSize="20" />
+                </StackPanel>
+                <Button Grid.Column="1" Classes="secondary" Content="{loc:Tr bookDetails.addNote}" Command="{Binding AddNoteCommand}" />
+              </Grid>
+              <TextBlock Text="{loc:Tr bookDetails.emptyNotes}"
+                         Classes="caption" TextWrapping="Wrap" IsVisible="{Binding !HasNotes}" />
+              <ItemsControl ItemsSource="{Binding Notes}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Border BorderBrush="{DynamicResource DividerSoft}" BorderThickness="0,0,0,1" Padding="0,10">
+                      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                        <StackPanel Spacing="5">
+                          <TextBlock Text="{Binding Text}" TextWrapping="Wrap" MaxLines="3"
+                                     TextTrimming="CharacterEllipsis" FontSize="13" />
+                          <StackPanel Orientation="Horizontal" Spacing="9">
+                            <TextBlock Text="{Binding PageText}" Classes="caption" Foreground="{DynamicResource Accent}" />
+                            <TextBlock Text="{Binding DateText}" Classes="caption" />
+                          </StackPanel>
+                        </StackPanel>
+                        <Button Grid.Column="1" Classes="icon" Width="30" Height="30" CornerRadius="15"
+                                Command="{Binding $parent[ItemsControl].DataContext.DeleteNoteCommand}"
+                                CommandParameter="{Binding}" ToolTip.Tip="{loc:Tr bookDetails.deleteNote}">
+                          <PathIcon Data="{StaticResource IconTrash}" Width="14" Height="14" />
+                        </Button>
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
+
+          <!-- Bookmarks -->
+          <Border Classes="card" Padding="24">
+            <StackPanel Spacing="14">
+              <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="3">
+                  <TextBlock Text="{loc:Tr bookDetails.bookmarks}" Classes="eyebrow" />
+                  <TextBlock Text="{loc:Tr bookDetails.bookmarksTitle}" Classes="section-title" FontSize="20" />
+                </StackPanel>
+                <Button Grid.Column="1" Classes="secondary" Content="{loc:Tr bookDetails.bookmarkPage}" Command="{Binding AddBookmarkCommand}" />
+              </Grid>
+              <TextBlock Text="{loc:Tr bookDetails.emptyBookmarks}"
+                         Classes="caption" TextWrapping="Wrap" IsVisible="{Binding !HasBookmarks}" />
+              <ItemsControl ItemsSource="{Binding Bookmarks}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Border BorderBrush="{DynamicResource DividerSoft}" BorderThickness="0,0,0,1" Padding="0,10">
+                      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                        <StackPanel Spacing="4">
+                          <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="13" />
+                          <StackPanel Orientation="Horizontal" Spacing="9">
+                            <TextBlock Text="{Binding PositionText}" Classes="caption" Foreground="{DynamicResource Accent}" />
+                            <TextBlock Text="{Binding DateText}" Classes="caption" />
+                          </StackPanel>
+                        </StackPanel>
+                        <Button Grid.Column="1" Classes="ghost" Content="{loc:Tr bookDetails.open}"
+                                Command="{Binding $parent[ItemsControl].DataContext.OpenBookmarkCommand}"
+                                CommandParameter="{Binding}" />
+                        <Button Grid.Column="2" Classes="icon" Width="30" Height="30" CornerRadius="15"
+                                Command="{Binding $parent[ItemsControl].DataContext.DeleteBookmarkCommand}"
+                                CommandParameter="{Binding}" ToolTip.Tip="{loc:Tr bookDetails.deleteBookmark}">
+                          <PathIcon Data="{StaticResource IconTrash}" Width="14" Height="14" />
+                        </Button>
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
+        </Grid>
+
+        <!-- Review -->
+        <Border Classes="card" Padding="26">
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="34">
+            <StackPanel Spacing="12">
+              <StackPanel Spacing="3">
+                <TextBlock Text="{loc:Tr bookDetails.yourReview}" Classes="eyebrow" />
+                <TextBlock Text="{loc:Tr bookDetails.reviewTitle}" Classes="section-title" FontSize="20" />
+              </StackPanel>
+              <TextBlock Text="{loc:Tr bookDetails.reviewPrivacy}"
+                         Classes="caption" TextWrapping="Wrap" />
+              <StackPanel Orientation="Horizontal" Spacing="4">
+                <Button Classes="icon" Content="★" Command="{Binding SetRatingCommand}" CommandParameter="1" FontSize="21" Foreground="{DynamicResource StarBrush}" />
+                <Button Classes="icon" Content="★" Command="{Binding SetRatingCommand}" CommandParameter="2" FontSize="21" Foreground="{DynamicResource StarBrush}" />
+                <Button Classes="icon" Content="★" Command="{Binding SetRatingCommand}" CommandParameter="3" FontSize="21" Foreground="{DynamicResource StarBrush}" />
+                <Button Classes="icon" Content="★" Command="{Binding SetRatingCommand}" CommandParameter="4" FontSize="21" Foreground="{DynamicResource StarBrush}" />
+                <Button Classes="icon" Content="★" Command="{Binding SetRatingCommand}" CommandParameter="5" FontSize="21" Foreground="{DynamicResource StarBrush}" />
+                <TextBlock Text="{Binding ReviewStars}" Classes="stars" FontSize="16" VerticalAlignment="Center" Margin="8,0,0,0" />
+              </StackPanel>
+              <TextBox Text="{Binding ReviewText, Mode=TwoWay}" Watermark="{loc:Tr bookDetails.reviewPrompt}"
+                       AcceptsReturn="True" TextWrapping="Wrap" MinHeight="116" MaxLength="2000"
+                       VerticalContentAlignment="Top" />
+              <StackPanel Orientation="Horizontal" Spacing="10">
+                <Button Classes="primary" Content="{loc:Tr bookDetails.saveReview}" Command="{Binding SaveReviewCommand}" />
+                <Button Classes="ghost" Content="{loc:Tr bookDetails.deleteReview}" Command="{Binding DeleteReviewCommand}"
+                        IsVisible="{Binding HasReview}" />
+              </StackPanel>
+            </StackPanel>
+
+            <StackPanel Grid.Column="1" Spacing="12">
+              <StackPanel Spacing="3">
+                <TextBlock Text="{loc:Tr bookDetails.moreLike}" Classes="eyebrow" />
+                <TextBlock Text="{loc:Tr bookDetails.moreLikeTitle}" Classes="section-title" FontSize="20" />
+              </StackPanel>
+              <TextBlock Text="{loc:Tr bookDetails.moreLikeHint}" Classes="caption"
+                         IsVisible="{Binding !HasRelated}" TextWrapping="Wrap" />
+              <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
+                            IsVisible="{Binding HasRelated}">
+                <ItemsControl ItemsSource="{Binding Related}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="18" /></ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate><controls:BookCard /></DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </ScrollViewer>
+            </StackPanel>
+          </Grid>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+
+    <ProgressBar Grid.Row="1" IsIndeterminate="True" IsVisible="{Binding IsBusy}" Height="2" VerticalAlignment="Top" />
+  </Grid>
+</UserControl>

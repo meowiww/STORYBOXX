@@ -1,0 +1,286 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:StoryBox.Localization"
+             x:Class="StoryBox.Views.Pages.SettingsPage">
+  <Grid>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+      <StackPanel Margin="40,26,40,54" Spacing="22" MaxWidth="1500" HorizontalAlignment="Stretch">
+
+        <Grid ColumnDefinitions="*,Auto">
+          <StackPanel Spacing="6">
+            <TextBlock Text="{loc:Tr settings.eyebrow}" Classes="eyebrow" />
+            <TextBlock Text="{loc:Tr settings.page}" Classes="page-title" />
+            <TextBlock Text="{loc:Tr settings.subtitle}" Classes="muted" TextWrapping="Wrap" MaxWidth="720" />
+          </StackPanel>
+        </Grid>
+
+        <Border IsVisible="{Binding HasError}" Background="{DynamicResource DangerSoft}" CornerRadius="10" Padding="14,12">
+          <TextBlock Text="{Binding ErrorMessage}" Foreground="{DynamicResource Danger}" TextWrapping="Wrap" />
+        </Border>
+
+        <!-- General -->
+        <Border Classes="card" Padding="24">
+          <StackPanel Spacing="14">
+            <StackPanel Spacing="3">
+              <TextBlock Text="{loc:Tr settings.general}" Classes="eyebrow" />
+              <TextBlock Text="{loc:Tr settings.generalTitle}" Classes="section-title" FontSize="20" />
+            </StackPanel>
+            <TextBlock Text="{loc:Tr settings.generalBody}" Classes="muted" TextWrapping="Wrap" />
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Spacing="3">
+                <TextBlock Text="{Binding SaveStatus}" Classes="caption" />
+                <TextBlock Text="{loc:Tr settings.autoSaved}" Classes="caption" FontSize="10.5" />
+              </StackPanel>
+              <Button Grid.Column="1" Classes="primary" Content="{loc:Tr settings.saveNow}" Command="{Binding SaveNowCommand}" />
+            </Grid>
+          </StackPanel>
+        </Border>
+
+        <!-- Appearance -->
+        <Border Classes="card" Padding="24">
+          <StackPanel Spacing="16">
+            <StackPanel Spacing="3">
+              <TextBlock Text="{loc:Tr settings.appearance}" Classes="eyebrow" />
+              <TextBlock Text="{loc:Tr settings.appearanceTitle}" Classes="section-title" FontSize="20" />
+            </StackPanel>
+            <Grid ColumnDefinitions="*,180">
+              <StackPanel Spacing="3">
+                <TextBlock Text="{loc:Tr settings.theme}" FontSize="12.5" FontWeight="SemiBold" />
+                <TextBlock Text="{loc:Tr settings.themeHint}" Classes="caption" />
+              </StackPanel>
+              <ComboBox Grid.Column="1" ItemsSource="{Binding ThemeOptions}" SelectedItem="{Binding SelectedTheme, Mode=TwoWay}"
+                        HorizontalAlignment="Stretch" />
+            </Grid>
+          </StackPanel>
+        </Border>
+
+        <!-- Reading room -->
+        <Border Classes="card" Padding="24">
+          <StackPanel Spacing="16">
+            <StackPanel Spacing="3">
+              <TextBlock Text="{loc:Tr settings.reading}" Classes="eyebrow" />
+              <TextBlock Text="{loc:Tr settings.readingTitle}" Classes="section-title" FontSize="20" />
+            </StackPanel>
+
+            <StackPanel Spacing="7">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="{loc:Tr settings.textSize}" FontSize="12.5" FontWeight="SemiBold" />
+                <TextBlock Grid.Column="1" Text="{Binding ReaderFontLabel}" Classes="caption" />
+              </Grid>
+              <Slider Minimum="14" Maximum="30" TickFrequency="1" IsSnapToTickEnabled="True"
+                      Value="{Binding ReaderFontSize, Mode=TwoWay}" />
+            </StackPanel>
+
+            <StackPanel Spacing="7">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="{loc:Tr settings.lineHeight}" FontSize="12.5" FontWeight="SemiBold" />
+                <TextBlock Grid.Column="1" Text="{Binding LineHeightLabel}" Classes="caption" />
+              </Grid>
+              <Slider Minimum="1.2" Maximum="2.4" TickFrequency="0.05" IsSnapToTickEnabled="True"
+                      Value="{Binding ReaderLineHeight, Mode=TwoWay}" />
+            </StackPanel>
+
+            <StackPanel Spacing="7">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="{loc:Tr settings.textWidth}" FontSize="12.5" FontWeight="SemiBold" />
+                <TextBlock Grid.Column="1" Text="{Binding TextWidthLabel}" Classes="caption" />
+              </Grid>
+              <Slider Minimum="560" Maximum="900" TickFrequency="20" IsSnapToTickEnabled="True"
+                      Value="{Binding ReaderTextWidth, Mode=TwoWay}" />
+            </StackPanel>
+
+            <StackPanel Spacing="7">
+              <TextBlock Text="{loc:Tr settings.pageTone}" FontSize="12.5" FontWeight="SemiBold" />
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Classes="chip" Classes.active="{Binding IsReaderLight}"
+                        Content="{loc:Tr settings.light}" Command="{Binding SetReaderThemeCommand}" CommandParameter="Light" />
+                <Button Classes="chip" Classes.active="{Binding IsReaderSepia}"
+                        Content="{loc:Tr settings.sepia}" Command="{Binding SetReaderThemeCommand}" CommandParameter="Sepia" />
+                <Button Classes="chip" Classes.active="{Binding IsReaderNight}"
+                        Content="{loc:Tr settings.night}" Command="{Binding SetReaderThemeCommand}" CommandParameter="Night" />
+              </StackPanel>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <!-- Language -->
+        <Border Classes="card" Padding="24">
+          <StackPanel Spacing="16">
+            <StackPanel Spacing="3">
+              <TextBlock Text="{loc:Tr settings.languageSection}" Classes="eyebrow" />
+              <TextBlock Text="{loc:Tr settings.languageSectionTitle}" Classes="section-title" FontSize="20" />
+            </StackPanel>
+            <Grid ColumnDefinitions="*,180">
+              <StackPanel Spacing="3">
+                <TextBlock Text="{loc:Tr settings.language}" FontSize="12.5" FontWeight="SemiBold" />
+                <TextBlock Text="{loc:Tr settings.languageHint}" Classes="caption" TextWrapping="Wrap" />
+              </StackPanel>
+              <ComboBox Grid.Column="1" ItemsSource="{Binding LanguageOptions}" SelectedItem="{Binding SelectedLanguage, Mode=TwoWay}"
+                        HorizontalAlignment="Stretch" />
+            </Grid>
+          </StackPanel>
+        </Border>
+
+        <!-- Playback -->
+        <Border Classes="card" Padding="24">
+          <StackPanel Spacing="16">
+            <StackPanel Spacing="3">
+              <TextBlock Text="{loc:Tr settings.playback}" Classes="eyebrow" />
+              <TextBlock Text="{loc:Tr settings.playbackTitle}" Classes="section-title" FontSize="20" />
+            </StackPanel>
+
+            <StackPanel Spacing="7">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="{loc:Tr settings.volume}" FontSize="12.5" FontWeight="SemiBold" />
+                <TextBlock Grid.Column="1" Text="{Binding VolumeLabel}" Classes="caption" />
+              </Grid>
+              <Slider Minimum="0" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True"
+                      Value="{Binding DefaultVolume, Mode=TwoWay}" />
+            </StackPanel>
+
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Spacing="3">
+                <TextBlock Text="{loc:Tr settings.resume}" FontSize="12.5" FontWeight="SemiBold" />
+                <TextBlock Text="{loc:Tr settings.resumeHint}" Classes="caption" TextWrapping="Wrap" />
+              </StackPanel>
+              <ToggleSwitch Grid.Column="1" IsChecked="{Binding AutoResume, Mode=TwoWay}" VerticalAlignment="Center" />
+            </Grid>
+
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Spacing="3">
+                <TextBlock Text="{loc:Tr settings.remember}" FontSize="12.5" FontWeight="SemiBold" />
+                <TextBlock Text="{loc:Tr settings.rememberHint}" Classes="caption" TextWrapping="Wrap" />
+              </StackPanel>
+              <ToggleSwitch Grid.Column="1" IsChecked="{Binding AutoPlayNext, Mode=TwoWay}" VerticalAlignment="Center" />
+            </Grid>
+          </StackPanel>
+        </Border>
+
+        <!-- Privacy & Security -->
+        <Border Classes="card" Padding="24">
+          <StackPanel Spacing="14">
+            <StackPanel Spacing="3">
+              <TextBlock Text="{loc:Tr settings.account}" Classes="eyebrow" />
+              <TextBlock Text="{loc:Tr settings.accountTitle}" Classes="section-title" FontSize="20" />
+            </StackPanel>
+
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+              <Border Width="44" Height="44" CornerRadius="22" Background="{DynamicResource AccentSoft}">
+                <PathIcon Data="{StaticResource IconProfile}" Width="20" Height="20"
+                          Foreground="{DynamicResource Accent}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                <TextBlock Text="{Binding AccountName}" FontWeight="SemiBold" FontSize="14" />
+                <TextBlock Text="{Binding AccountEmail}" Classes="caption" />
+                <TextBlock Text="{Binding MemberSinceText}" Classes="caption" FontSize="10.5" />
+              </StackPanel>
+            </Grid>
+
+            <Border Classes="divider" />
+            <StackPanel Spacing="3">
+              <TextBlock Text="{loc:Tr settings.password}" FontSize="12.5" FontWeight="SemiBold" />
+              <TextBlock Text="{loc:Tr settings.passwordHint}" Classes="caption" TextWrapping="Wrap" />
+            </StackPanel>
+            <Button Classes="secondary" Content="{loc:Tr settings.changePassword}" Command="{Binding ChangePasswordCommand}"
+                    HorizontalAlignment="Left" />
+            <TextBlock Text="{loc:Tr settings.signOutHint}" Classes="caption" FontSize="10.5" TextWrapping="Wrap" />
+            <TextBlock Text="{loc:Tr auth.noCloud}" Classes="caption" FontSize="10.5" TextWrapping="Wrap" />
+          </StackPanel>
+        </Border>
+
+        <!-- Reviews -->
+        <Border Classes="card" Padding="24">
+          <StackPanel Spacing="14">
+            <StackPanel Spacing="3">
+              <TextBlock Text="{loc:Tr settings.reviews}" Classes="eyebrow" />
+              <TextBlock Text="{loc:Tr settings.reviewsTitle}" Classes="section-title" FontSize="20" />
+            </StackPanel>
+            <TextBlock Text="{loc:Tr settings.reviewsHint}" Classes="muted" TextWrapping="Wrap" />
+            <ItemsControl ItemsSource="{Binding MyReviews}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Border BorderBrush="{DynamicResource DividerSoft}" BorderThickness="0,0,0,1" Padding="0,12">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                      <StackPanel Grid.Column="1" Spacing="3">
+                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="13"
+                                   TextTrimming="CharacterEllipsis" MaxLines="1" />
+                        <TextBlock Text="{Binding Subtitle}" Classes="caption" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                        <TextBlock Text="{Binding Text}" Classes="caption" TextWrapping="Wrap" />
+                      </StackPanel>
+                      <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="7" VerticalAlignment="Top">
+                        <TextBlock Text="{Binding Stars}" Classes="stars" VerticalAlignment="Center" />
+                        <Button Classes="ghost" Content="{loc:Tr common.delete}"
+                                Command="{Binding DataContext.DeleteMyReviewCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                CommandParameter="{Binding}" />
+                      </StackPanel>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Text="{loc:Tr settings.reviewsEmpty}" Classes="muted" TextWrapping="Wrap"
+                       IsVisible="{Binding !HasMyReviews}" />
+            <TextBlock Text="{loc:Tr settings.reviewsEmptyHint}" Classes="caption" TextWrapping="Wrap"
+                       IsVisible="{Binding !HasMyReviews}" />
+          </StackPanel>
+        </Border>
+
+        <!-- Storage -->
+        <Border Classes="card" Padding="24">
+          <StackPanel Spacing="13">
+            <StackPanel Spacing="3">
+              <TextBlock Text="{loc:Tr settings.storage}" Classes="eyebrow" />
+              <TextBlock Text="{loc:Tr settings.storageTitle}" Classes="section-title" FontSize="20" />
+            </StackPanel>
+            <Grid ColumnDefinitions="*,*,*">
+              <Border Background="{DynamicResource AppBackgroundAlt}" CornerRadius="9" Padding="12,10">
+                <StackPanel Spacing="2">
+                  <TextBlock Text="{loc:Tr settings.database}" Classes="caption" FontSize="10" />
+                  <TextBlock Text="{Binding DatabaseSizeText}" FontWeight="SemiBold" FontSize="14" />
+                </StackPanel>
+              </Border>
+              <Border Grid.Column="1" Background="{DynamicResource AppBackgroundAlt}" CornerRadius="9" Padding="12,10">
+                <StackPanel Spacing="2">
+                  <TextBlock Text="{loc:Tr settings.media}" Classes="caption" FontSize="10" />
+                  <TextBlock Text="{Binding MediaSizeText}" FontWeight="SemiBold" FontSize="14" />
+                </StackPanel>
+              </Border>
+              <Border Grid.Column="2" Background="{DynamicResource AppBackgroundAlt}" CornerRadius="9" Padding="12,10">
+                <StackPanel Spacing="2">
+                  <TextBlock Text="{loc:Tr settings.temp}" Classes="caption" FontSize="10" />
+                  <TextBlock Text="{Binding CacheSizeText}" FontWeight="SemiBold" FontSize="14" />
+                </StackPanel>
+              </Border>
+            </Grid>
+            <StackPanel Orientation="Horizontal" Spacing="9">
+              <Button Classes="secondary" Content="{loc:Tr settings.openStorage}" Command="{Binding OpenDataFolderCommand}" />
+              <Button Classes="ghost" Content="{loc:Tr settings.compact}" Command="{Binding VacuumDatabaseCommand}" />
+            </StackPanel>
+            <Border Classes="divider" />
+            <StackPanel Orientation="Horizontal" Spacing="9">
+              <Button Classes="secondary" Content="{loc:Tr settings.clearHistory}" Command="{Binding ClearHistoryCommand}" />
+              <Button Classes="ghost" Content="{loc:Tr settings.clearAll}" Command="{Binding ClearAllActivityCommand}" />
+            </StackPanel>
+            <Button Classes="ghost" Content="{loc:Tr settings.reset}" Command="{Binding ResetSettingsCommand}"
+                    HorizontalAlignment="Left" />
+            <TextBlock Text="{loc:Tr settings.resetHint}" Classes="caption" TextWrapping="Wrap" />
+          </StackPanel>
+        </Border>
+
+        <!-- About -->
+        <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Divider}" BorderThickness="1"
+                CornerRadius="10" Padding="16">
+          <Grid ColumnDefinitions="Auto,*,Auto">
+            <PathIcon Data="{StaticResource IconInfo}" Width="15" Height="15" Foreground="{DynamicResource TextSecondary}"
+                      VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" Text="{loc:Tr settings.footer}" Classes="caption" Margin="10,0" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="2" Text="{loc:Tr settings.footerRight}" Classes="caption" VerticalAlignment="Center" />
+          </Grid>
+        </Border>
+
+      </StackPanel>
+    </ScrollViewer>
+
+    <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" Height="2" VerticalAlignment="Top" />
+  </Grid>
+</UserControl>

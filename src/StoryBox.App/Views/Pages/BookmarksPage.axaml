@@ -1,0 +1,131 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:StoryBox.Localization"
+             x:Class="StoryBox.Views.Pages.BookmarksPage">
+  <Grid>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+      <StackPanel Margin="40,26,40,54" Spacing="22" MaxWidth="1560" HorizontalAlignment="Stretch">
+
+        <StackPanel Spacing="6">
+          <TextBlock Text="{loc:Tr bookmarks.eyebrow}" Classes="eyebrow" />
+          <TextBlock Text="{loc:Tr bookmarks.page}" Classes="page-title" />
+          <TextBlock Text="{loc:Tr bookmarks.subtitle}"
+                     Classes="muted" TextWrapping="Wrap" MaxWidth="720" />
+        </StackPanel>
+
+        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="16">
+          <Border Classes="card" Padding="20">
+            <StackPanel Spacing="5">
+              <TextBlock Text="{loc:Tr bookmarks.total}" Classes="eyebrow" FontSize="10" />
+              <TextBlock Text="{Binding BookmarkCount}" FontFamily="{DynamicResource SerifFont}" FontSize="34" />
+            </StackPanel>
+          </Border>
+          <Border Grid.Column="1" Classes="card" Padding="20">
+            <StackPanel Spacing="5">
+              <TextBlock Text="{loc:Tr bookmarks.inBooks}" Classes="eyebrow" FontSize="10" />
+              <TextBlock Text="{Binding BookCount}" FontFamily="{DynamicResource SerifFont}" FontSize="34" />
+            </StackPanel>
+          </Border>
+          <Border Grid.Column="2" Classes="card" Padding="20">
+            <StackPanel Spacing="5">
+              <TextBlock Text="{loc:Tr bookmarks.inFilms}" Classes="eyebrow" FontSize="10" />
+              <TextBlock Text="{Binding MovieCount}" FontFamily="{DynamicResource SerifFont}" FontSize="34" />
+            </StackPanel>
+          </Border>
+        </Grid>
+
+        <Border IsVisible="{Binding HasError}" Background="{DynamicResource DangerSoft}" CornerRadius="10" Padding="14,12">
+          <TextBlock Text="{Binding ErrorMessage}" Foreground="{DynamicResource Danger}" TextWrapping="Wrap" />
+        </Border>
+
+        <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Divider}"
+                BorderThickness="1" CornerRadius="14" Padding="16">
+          <Grid ColumnDefinitions="*,180,140,Auto" ColumnSpacing="12">
+            <Border Background="{DynamicResource AppBackground}" BorderBrush="{DynamicResource Divider}"
+                    BorderThickness="1" CornerRadius="9">
+              <Grid ColumnDefinitions="Auto,*">
+                <PathIcon Data="{StaticResource IconSearch}" Width="16" Height="16" Margin="12,0,4,0"
+                          Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
+                <TextBox Grid.Column="1" Text="{Binding SearchQuery, Mode=TwoWay}" Background="Transparent"
+                         BorderThickness="0" Watermark="{loc:Tr bookmarks.searchPlaceholder}" MinHeight="40" />
+              </Grid>
+            </Border>
+            <ComboBox Grid.Column="1" ItemsSource="{Binding KindOptions}" SelectedItem="{Binding SelectedKind}"
+                      HorizontalAlignment="Stretch">
+              <ComboBox.ItemTemplate>
+                <DataTemplate>
+                  <TextBlock Text="{Binding Label}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+            <TextBlock Grid.Column="2" Text="{Binding ResultText}" Classes="caption" VerticalAlignment="Center" />
+            <Button Grid.Column="3" Classes="ghost" Content="{loc:Tr bookmarks.clear}" Command="{Binding ClearFiltersCommand}" />
+          </Grid>
+        </Border>
+
+        <Border Classes="card" Padding="44" IsVisible="{Binding !HasItems}">
+          <StackPanel Spacing="10" HorizontalAlignment="Center">
+            <PathIcon Data="{StaticResource IconBookmark}" Width="34" Height="34" Foreground="{DynamicResource Accent}" />
+            <TextBlock Text="{loc:Tr bookmarks.empty}" Classes="section-title" HorizontalAlignment="Center" />
+            <TextBlock Text="{loc:Tr bookmarks.emptyHint}"
+                       Classes="muted" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="470" />
+            <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center" Margin="0,6,0,0">
+              <Button Classes="primary" Content="{loc:Tr library.browseBooks}" Command="{Binding BrowseBooksCommand}" />
+              <Button Classes="secondary" Content="{loc:Tr library.browseFilms}" Command="{Binding BrowseMoviesCommand}" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <Border Classes="card" Padding="8" IsVisible="{Binding HasItems}">
+          <ItemsControl ItemsSource="{Binding Items}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Border BorderBrush="{DynamicResource DividerSoft}" BorderThickness="0,0,0,1" Padding="10,12">
+                  <Grid ColumnDefinitions="54,*,Auto,Auto,Auto" ColumnSpacing="14">
+                    <Border Width="46" Height="64" CornerRadius="6" Background="{DynamicResource Sidebar}"
+                            ClipToBounds="True">
+                      <Grid>
+                        <StackPanel VerticalAlignment="Center" IsVisible="{Binding !HasCover}">
+                          <TextBlock Text="{Binding Initial}" FontFamily="{DynamicResource SerifFont}" FontSize="20"
+                                     Foreground="{DynamicResource SidebarText}" HorizontalAlignment="Center" />
+                        </StackPanel>
+                        <Image Source="{Binding Cover}" Stretch="UniformToFill" />
+                      </Grid>
+                    </Border>
+                    <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="14"
+                                   TextTrimming="CharacterEllipsis" MaxLines="1" />
+                        <Border Background="{DynamicResource AppBackgroundAlt}" CornerRadius="5" Padding="6,1">
+                          <TextBlock Text="{Binding TypeLabel}" FontSize="8.5" LetterSpacing="0.8" />
+                        </Border>
+                      </StackPanel>
+                      <TextBlock Text="{Binding Bookmark.Title}" Classes="caption" />
+                      <TextBlock Text="{Binding Subtitle}" Classes="caption" FontSize="11"
+                                 Foreground="{DynamicResource TextTertiary}" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Spacing="3" VerticalAlignment="Center" MinWidth="96">
+                      <TextBlock Text="{Binding PositionText}" FontWeight="SemiBold" FontSize="12.5"
+                                 Foreground="{DynamicResource Accent}" />
+                      <TextBlock Text="{Binding DateText}" Classes="caption" FontSize="10" />
+                    </StackPanel>
+                    <Button Grid.Column="3" Classes="secondary" Content="{loc:Tr bookmarks.open}" VerticalAlignment="Center"
+                            Command="{Binding $parent[ItemsControl].DataContext.OpenCommand}"
+                            CommandParameter="{Binding}" />
+                    <Button Grid.Column="4" Classes="icon" Width="32" Height="32" CornerRadius="16"
+                            Command="{Binding $parent[ItemsControl].DataContext.DeleteCommand}"
+                            CommandParameter="{Binding}" ToolTip.Tip="{loc:Tr bookmarks.deleteTip}" VerticalAlignment="Center">
+                      <PathIcon Data="{StaticResource IconTrash}" Width="14" Height="14" />
+                    </Button>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+
+    <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" Height="2" VerticalAlignment="Top" />
+  </Grid>
+</UserControl>

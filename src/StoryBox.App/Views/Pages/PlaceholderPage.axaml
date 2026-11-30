@@ -1,0 +1,17 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="StoryBox.Views.Pages.PlaceholderPage">
+  <Grid Margin="40">
+    <Border Classes="card" MaxWidth="680" VerticalAlignment="Center" HorizontalAlignment="Center" Padding="42">
+      <StackPanel Spacing="14">
+        <PathIcon Data="{StaticResource IconSparkle}" Width="26" Height="26" Foreground="{DynamicResource Accent}" />
+        <TextBlock Text="{Binding Title}" Classes="page-title" />
+        <TextBlock Text="{Binding Message}" Classes="muted" TextWrapping="Wrap" FontSize="15" LineHeight="24" />
+        <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,8,0,0">
+          <Button Content="Back" Classes="secondary" Command="{Binding BackCommand}" />
+          <Button Content="Home" Classes="primary" Command="{Binding HomeCommand}" />
+        </StackPanel>
+      </StackPanel>
+    </Border>
+  </Grid>
+</UserControl>

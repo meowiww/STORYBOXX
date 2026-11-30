@@ -1,0 +1,141 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <ResourceDictionary.ThemeDictionaries>
+    <!-- Light: warm cream (reference design) -->
+    <ResourceDictionary x:Key="Default">
+      <SolidColorBrush x:Key="AppBackground" Color="#F5EFE6" />
+      <SolidColorBrush x:Key="AppBackgroundAlt" Color="#EFE7DA" />
+      <SolidColorBrush x:Key="Surface" Color="#FAF4EA" />
+      <SolidColorBrush x:Key="SurfaceElevated" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="SurfaceHover" Color="#F1E7D8" />
+      <SolidColorBrush x:Key="TextPrimary" Color="#3A2C21" />
+      <SolidColorBrush x:Key="TextSecondary" Color="#8A7766" />
+      <SolidColorBrush x:Key="TextTertiary" Color="#A99785" />
+      <SolidColorBrush x:Key="Accent" Color="#D8A878" />
+      <SolidColorBrush x:Key="AccentHover" Color="#C99A62" />
+      <SolidColorBrush x:Key="AccentPressed" Color="#B07A43" />
+      <SolidColorBrush x:Key="AccentSoft" Color="#F3E9D4" />
+      <SolidColorBrush x:Key="AccentContrast" Color="#3A2C21" />
+      <SolidColorBrush x:Key="Divider" Color="#E2D5C1" />
+      <SolidColorBrush x:Key="DividerSoft" Color="#EDE3D4" />
+      <SolidColorBrush x:Key="Sidebar" Color="#EDE3D4" />
+      <SolidColorBrush x:Key="SidebarAlt" Color="#E5D9C4" />
+      <SolidColorBrush x:Key="SidebarActive" Color="#D8C9AF" />
+      <SolidColorBrush x:Key="SidebarText" Color="#3A2C21" />
+      <SolidColorBrush x:Key="SidebarMuted" Color="#8A7766" />
+      <SolidColorBrush x:Key="SidebarDivider" Color="#E1D3BF" />
+      <SolidColorBrush x:Key="Danger" Color="#C96F5F" />
+      <SolidColorBrush x:Key="DangerSoft" Color="#F3E1DC" />
+      <SolidColorBrush x:Key="Success" Color="#8FBF86" />
+      <SolidColorBrush x:Key="SuccessSoft" Color="#E6EDE1" />
+      <SolidColorBrush x:Key="Warning" Color="#D8A878" />
+      <SolidColorBrush x:Key="WarningSoft" Color="#F6E9D8" />
+      <SolidColorBrush x:Key="Overlay" Color="#8C2A231E" />
+      <SolidColorBrush x:Key="Scrim" Color="#B31A1613" />
+      <SolidColorBrush x:Key="ReaderPage" Color="#FBF7F0" />
+      <SolidColorBrush x:Key="ReaderText" Color="#332A24" />
+      <SolidColorBrush x:Key="ReaderMuted" Color="#8B7A6C" />
+      <SolidColorBrush x:Key="ReaderPanel" Color="#F1E8DB" />
+      <SolidColorBrush x:Key="SidebarBadge" Color="#D8A878" />
+      <SolidColorBrush x:Key="ShadowTint" Color="#33261D" />
+      <SolidColorBrush x:Key="HeroStart" Color="#E4D1B5" />
+      <SolidColorBrush x:Key="HeroEnd" Color="#C8AD89" />
+      <SolidColorBrush x:Key="HeroGlow" Color="#F3E4CD" />
+      <SolidColorBrush x:Key="HeroText" Color="#3A2C21" />
+      <SolidColorBrush x:Key="HeroMuted" Color="#5C4632" />
+      <SolidColorBrush x:Key="StarBrush" Color="#C08A3E" />
+
+      <!-- Slider palette (overrides the Windows system accent) -->
+      <SolidColorBrush x:Key="SliderThumbBackground" Color="#B07A43" />
+      <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver" Color="#C99A62" />
+      <SolidColorBrush x:Key="SliderThumbBackgroundPressed" Color="#A1815D" />
+      <SolidColorBrush x:Key="SliderThumbBackgroundDisabled" Color="#C9B79E" />
+      <SolidColorBrush x:Key="SliderTrackFill" Color="#E2D5C1" />
+      <SolidColorBrush x:Key="SliderTrackFillPointerOver" Color="#D8C8B2" />
+      <SolidColorBrush x:Key="SliderTrackFillPressed" Color="#D8C8B2" />
+      <SolidColorBrush x:Key="SliderTrackValueFill" Color="#B07A43" />
+      <SolidColorBrush x:Key="SliderTrackValueFillPointerOver" Color="#C99A62" />
+      <SolidColorBrush x:Key="SliderTrackValueFillPressed" Color="#A1815D" />
+    </ResourceDictionary>
+
+    <!-- Dark: deep espresso-brown (main theme, default) -->
+    <ResourceDictionary x:Key="Dark">
+      <SolidColorBrush x:Key="AppBackground" Color="#1B1613" />
+      <SolidColorBrush x:Key="AppBackgroundAlt" Color="#211A15" />
+      <SolidColorBrush x:Key="Surface" Color="#292320" />
+      <SolidColorBrush x:Key="SurfaceElevated" Color="#2C2621" />
+      <SolidColorBrush x:Key="SurfaceHover" Color="#332C26" />
+      <SolidColorBrush x:Key="TextPrimary" Color="#ECE0CF" />
+      <SolidColorBrush x:Key="TextSecondary" Color="#B4A894" />
+      <SolidColorBrush x:Key="TextTertiary" Color="#8A7B66" />
+      <SolidColorBrush x:Key="Accent" Color="#D8A878" />
+      <SolidColorBrush x:Key="AccentHover" Color="#E6B88C" />
+      <SolidColorBrush x:Key="AccentPressed" Color="#C99A62" />
+      <SolidColorBrush x:Key="AccentSoft" Color="#3A3128" />
+      <SolidColorBrush x:Key="AccentContrast" Color="#1B1613" />
+      <SolidColorBrush x:Key="Divider" Color="#3A332C" />
+      <SolidColorBrush x:Key="DividerSoft" Color="#322A23" />
+      <SolidColorBrush x:Key="Sidebar" Color="#120F0D" />
+      <SolidColorBrush x:Key="SidebarAlt" Color="#1A1612" />
+      <SolidColorBrush x:Key="SidebarActive" Color="#241F1B" />
+      <SolidColorBrush x:Key="SidebarText" Color="#ECE0CF" />
+      <SolidColorBrush x:Key="SidebarMuted" Color="#B4A894" />
+      <SolidColorBrush x:Key="SidebarDivider" Color="#3A332C" />
+      <SolidColorBrush x:Key="Danger" Color="#C96F5F" />
+      <SolidColorBrush x:Key="DangerSoft" Color="#3A2622" />
+      <SolidColorBrush x:Key="Success" Color="#8FBF86" />
+      <SolidColorBrush x:Key="SuccessSoft" Color="#263023" />
+      <SolidColorBrush x:Key="Warning" Color="#D8A878" />
+      <SolidColorBrush x:Key="WarningSoft" Color="#392C1E" />
+      <SolidColorBrush x:Key="Overlay" Color="#99000000" />
+      <SolidColorBrush x:Key="Scrim" Color="#CC0A0807" />
+      <SolidColorBrush x:Key="ReaderPage" Color="#221E1A" />
+      <SolidColorBrush x:Key="ReaderText" Color="#E9DED0" />
+      <SolidColorBrush x:Key="ReaderMuted" Color="#A89787" />
+      <SolidColorBrush x:Key="ReaderPanel" Color="#1B1815" />
+      <SolidColorBrush x:Key="SidebarBadge" Color="#D8A878" />
+      <SolidColorBrush x:Key="ShadowTint" Color="#000000" />
+      <SolidColorBrush x:Key="HeroStart" Color="#292320" />
+      <SolidColorBrush x:Key="HeroEnd" Color="#1B1613" />
+      <SolidColorBrush x:Key="HeroGlow" Color="#3A3128" />
+      <SolidColorBrush x:Key="HeroText" Color="#ECE0CF" />
+      <SolidColorBrush x:Key="HeroMuted" Color="#B4A894" />
+      <SolidColorBrush x:Key="StarBrush" Color="#D8A878" />
+
+      <!-- Slider palette (overrides the Windows system accent) -->
+      <SolidColorBrush x:Key="SliderThumbBackground" Color="#D8A878" />
+      <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver" Color="#E6B88C" />
+      <SolidColorBrush x:Key="SliderThumbBackgroundPressed" Color="#C99A62" />
+      <SolidColorBrush x:Key="SliderThumbBackgroundDisabled" Color="#5A5049" />
+      <SolidColorBrush x:Key="SliderTrackFill" Color="#3A332C" />
+      <SolidColorBrush x:Key="SliderTrackFillPointerOver" Color="#4A4037" />
+      <SolidColorBrush x:Key="SliderTrackFillPressed" Color="#4A4037" />
+      <SolidColorBrush x:Key="SliderTrackValueFill" Color="#D8A878" />
+      <SolidColorBrush x:Key="SliderTrackValueFillPointerOver" Color="#E6B88C" />
+      <SolidColorBrush x:Key="SliderTrackValueFillPressed" Color="#C99A62" />
+    </ResourceDictionary>
+  </ResourceDictionary.ThemeDictionaries>
+
+  <FontFamily x:Key="SansFont">avares://STORYBOX/Assets/Fonts#Inter</FontFamily>
+  <FontFamily x:Key="SerifFont">avares://STORYBOX/Assets/Fonts#Lora</FontFamily>
+
+  <SolidColorBrush x:Key="BrandChocolate" Color="#3A2C21" />
+  <SolidColorBrush x:Key="BrandCream" Color="#F5EFE6" />
+  <SolidColorBrush x:Key="BrandBronze" Color="#D8A878" />
+  <SolidColorBrush x:Key="WhiteBrush" Color="#FFFFFF" />
+  <SolidColorBrush x:Key="BlackBrush" Color="#000000" />
+  <CornerRadius x:Key="CardRadius">12</CornerRadius>
+  <CornerRadius x:Key="SmallRadius">8</CornerRadius>
+  <Thickness x:Key="PagePadding">28,20,28,44</Thickness>
+
+  <!-- ToggleSwitch palette (used by the settings section) -->
+  <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="#D8A878" />
+  <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="#E6B88C" />
+  <SolidColorBrush x:Key="ToggleSwitchFillOff" Color="#E2D5C1" />
+  <SolidColorBrush x:Key="ToggleSwitchFillOffPointerOver" Color="#D8C8B2" />
+  <SolidColorBrush x:Key="ToggleSwitchStrokeOn" Color="#D8A878" />
+  <SolidColorBrush x:Key="ToggleSwitchStrokeOff" Color="#C9B79E" />
+  <SolidColorBrush x:Key="ToggleSwitchThumbOn" Color="#1B1613" />
+  <SolidColorBrush x:Key="ToggleSwitchThumbOff" Color="#FFFFFF" />
+</ResourceDictionary>

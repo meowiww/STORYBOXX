@@ -1,0 +1,69 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:StoryBox.Localization"
+             x:Class="StoryBox.Views.Controls.HomeMovieCard">
+  <UserControl.Styles>
+    <Style Selector="UserControl Button.cover">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="VerticalContentAlignment" Value="Stretch" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+  </UserControl.Styles>
+
+  <StackPanel Width="150" Spacing="9">
+    <Grid Height="220">
+      <Border Classes="shelf-card" CornerRadius="14" Background="{DynamicResource AppBackgroundAlt}">
+        <Button Classes="cover" Command="{Binding OpenCommand}" ToolTip.Tip="{loc:Tr common.openDetails}">
+          <Grid>
+            <Border CornerRadius="14">
+              <Border.Background>
+                <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                  <GradientStop Offset="0" Color="#4A2F2A" />
+                  <GradientStop Offset="1" Color="#241B18" />
+                </LinearGradientBrush>
+              </Border.Background>
+            </Border>
+            <TextBlock Text="{Binding Title}" FontFamily="{DynamicResource SerifFont}" FontSize="17"
+                       TextWrapping="Wrap" MaxLines="4" Margin="13" Opacity="0.5"
+                       VerticalAlignment="Top" Foreground="#F6EDE1" />
+            <Image Source="{Binding PosterImage}" Stretch="UniformToFill">
+              <Image.Clip>
+                <RectangleGeometry Rect="0,0,150,220" RadiusX="14" RadiusY="14" />
+              </Image.Clip>
+            </Image>
+            <Border IsHitTestVisible="False">
+              <Border.Background>
+                <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                  <GradientStop Offset="0.35" Color="#0012100E" />
+                  <GradientStop Offset="1" Color="#E012100E" />
+                </LinearGradientBrush>
+              </Border.Background>
+            </Border>
+
+            <Border Classes="type-badge" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="9">
+              <TextBlock Text="{Binding TypeLabel}" Classes="type-badge-text" />
+            </Border>
+            <Border Classes="rating-chip" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="9">
+              <StackPanel Orientation="Horizontal" Spacing="4">
+                <TextBlock Text="★" FontSize="9" Foreground="{DynamicResource StarBrush}" />
+                <TextBlock Text="{Binding RatingText}" FontSize="9" FontWeight="SemiBold"
+                           Foreground="{DynamicResource TextPrimary}" />
+              </StackPanel>
+            </Border>
+
+            <StackPanel VerticalAlignment="Bottom" Margin="12,0,12,12" Spacing="4">
+              <TextBlock Text="{Binding Title}" Classes="shelf-title" />
+              <TextBlock Text="{Binding Director}" Classes="shelf-meta" />
+            </StackPanel>
+          </Grid>
+        </Button>
+      </Border>
+    </Grid>
+
+    <TextBlock Text="{Binding GenreLine}" Classes="shelf-line" />
+  </StackPanel>
+</UserControl>

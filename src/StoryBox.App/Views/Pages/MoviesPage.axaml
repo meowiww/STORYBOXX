@@ -1,0 +1,218 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:StoryBox.Localization"
+             xmlns:controls="using:StoryBox.Views.Controls"
+             x:Class="StoryBox.Views.Pages.MoviesPage">
+  <Grid>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+      <StackPanel Margin="34,8,34,52" Spacing="18" MaxWidth="1560" HorizontalAlignment="Stretch">
+
+        <Grid ColumnDefinitions="*,Auto">
+          <StackPanel Spacing="5">
+            <TextBlock Text="{loc:Tr movies.page}" Classes="page-title" />
+            <TextBlock Text="{loc:Tr movies.subtitle}" Classes="muted" TextWrapping="Wrap" MaxWidth="720" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="9" VerticalAlignment="Bottom">
+            <Button Content="{loc:Tr movies.discovery}" Classes="primary" Command="{Binding ToggleOnlinePanelCommand}"
+                    ToolTip.Tip="{loc:Tr movies.discoveryTip}" />
+          </StackPanel>
+        </Grid>
+
+        <Grid ColumnDefinitions="*,190,170,Auto" ColumnSpacing="10">
+          <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Divider}"
+                  BorderThickness="1" CornerRadius="23" Height="46">
+            <Grid ColumnDefinitions="Auto,*">
+              <PathIcon Data="{StaticResource IconSearch}" Width="17" Height="17" Margin="17,0,8,0"
+                        Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
+              <TextBox Grid.Column="1" Text="{Binding SearchQuery, Mode=TwoWay}" Background="Transparent"
+                       BorderThickness="0" Watermark="{loc:Tr movies.searchHint}"
+                       MinHeight="42" Padding="4,0" VerticalContentAlignment="Center" />
+            </Grid>
+          </Border>
+          <ComboBox Grid.Column="1" ItemsSource="{Binding SortOptions}" SelectedItem="{Binding SelectedSort}"
+                    HorizontalAlignment="Stretch" VerticalContentAlignment="Center" />
+          <Button Grid.Column="2" Classes="secondary" Command="{Binding ToggleFiltersCommand}"
+                  HorizontalAlignment="Stretch">
+            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+              <PathIcon Data="{StaticResource IconFilter}" Width="15" Height="15" />
+              <TextBlock Text="{Binding ActiveFilterText}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+          <Button Grid.Column="3" Content="{loc:Tr movies.clear}" Classes="ghost" Command="{Binding ClearFiltersCommand}" />
+        </Grid>
+
+        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,0,-2">
+          <Button Content="{loc:Tr common.allGenres}" Classes="chip" Command="{Binding ClearGenresCommand}" />
+          <TextBlock Text="{loc:Tr books.genres}" Classes="eyebrow" VerticalAlignment="Center" Margin="6,0,0,0" />
+        </StackPanel>
+        <ItemsControl ItemsSource="{Binding Genres}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Button Classes="chip" Classes.active="{Binding IsSelected}" Command="{Binding ToggleCommand}"
+                      Content="{Binding Name}" Margin="0,0,7,7" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Divider}"
+                BorderThickness="1" CornerRadius="14" Padding="16" IsVisible="{Binding IsFilterOpen}">
+          <Grid ColumnDefinitions="170,150,150,*,Auto" ColumnSpacing="12">
+            <StackPanel Spacing="4">
+              <TextBlock Text="{loc:Tr books.rating}" Classes="eyebrow" FontSize="10" />
+              <ComboBox ItemsSource="{Binding RatingOptions}" SelectedItem="{Binding SelectedRating}"
+                        HorizontalAlignment="Stretch" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Spacing="4">
+              <TextBlock Text="{loc:Tr books.yearFrom}" Classes="eyebrow" FontSize="10" />
+              <TextBox Text="{Binding YearFromText, Mode=TwoWay}" Watermark="e.g. 1920" MaxLength="4" />
+            </StackPanel>
+            <StackPanel Grid.Column="2" Spacing="4">
+              <TextBlock Text="{loc:Tr books.yearTo}" Classes="eyebrow" FontSize="10" />
+              <TextBox Text="{Binding YearToText, Mode=TwoWay}" Watermark="e.g. 1960" MaxLength="4" />
+            </StackPanel>
+            <StackPanel Grid.Column="3" Spacing="4">
+              <TextBlock Text="{loc:Tr books.language}" Classes="eyebrow" FontSize="10" />
+              <ComboBox ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}"
+                        HorizontalAlignment="Stretch" />
+            </StackPanel>
+            <StackPanel Grid.Column="4" VerticalAlignment="Bottom">
+              <Button Content="{loc:Tr books.clear}" Classes="secondary" Command="{Binding ClearFiltersCommand}" />
+            </StackPanel>
+          </Grid>
+        </Border>
+
+        <Border IsVisible="{Binding HasError}" Background="{DynamicResource DangerSoft}" CornerRadius="10" Padding="14,12">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <PathIcon Data="{StaticResource IconInfo}" Width="15" Height="15"
+                      Foreground="{DynamicResource Danger}" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding ErrorMessage}" Foreground="{DynamicResource Danger}" TextWrapping="Wrap" />
+          </StackPanel>
+        </Border>
+
+        <StackPanel Orientation="Horizontal" Spacing="12">
+          <TextBlock Text="{Binding ResultText}" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center" />
+          <Border Classes="divider" Width="1" Height="14" VerticalAlignment="Center" />
+          <TextBlock Text="{Binding CatalogueNote}" Classes="caption" VerticalAlignment="Center" />
+        </StackPanel>
+
+        <Border Classes="card" IsVisible="{Binding !HasResults}" Padding="42">
+          <StackPanel Spacing="10" HorizontalAlignment="Center">
+            <PathIcon Data="{StaticResource IconMovies}" Width="34" Height="34" Foreground="{DynamicResource Accent}" />
+            <TextBlock Text="{loc:Tr movies.empty}" Classes="section-title" HorizontalAlignment="Center" />
+            <TextBlock Text="{loc:Tr movies.emptyHint}" Classes="muted" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="460" />
+            <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center" Margin="0,6,0,0">
+              <Button Content="{loc:Tr movies.clear}" Classes="secondary" Command="{Binding ClearFiltersCommand}" />
+              <Button Content="{loc:Tr movies.discovery}" Classes="primary" Command="{Binding ToggleOnlinePanelCommand}" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <ItemsControl ItemsSource="{Binding Cards}" IsVisible="{Binding HasResults}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Border Margin="0,0,18,26"><controls:MovieCard /></Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <!-- TMDB discovery -->
+        <Border Classes="card" IsVisible="{Binding IsOnlinePanelOpen}" Padding="24" Background="{DynamicResource SurfaceElevated}">
+          <StackPanel Spacing="16">
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Spacing="4">
+                <TextBlock Text="{loc:Tr movies.discovery}" Classes="eyebrow" />
+                <TextBlock Text="{loc:Tr movies.discoveryTitle}" Classes="section-title" />
+                <TextBlock Text="{loc:Tr movies.discoveryHint}" Classes="caption" TextWrapping="Wrap" MaxWidth="780" />
+              </StackPanel>
+              <Button Grid.Column="1" Classes="icon" Command="{Binding ToggleOnlinePanelCommand}" ToolTip.Tip="{loc:Tr common.close}">
+                <PathIcon Data="{StaticResource IconClose}" Width="14" Height="14" />
+              </Button>
+            </Grid>
+
+            <Border Background="{DynamicResource AccentSoft}" CornerRadius="10" Padding="14" IsVisible="{Binding HasTmdbKey}">
+              <StackPanel Orientation="Horizontal" Spacing="9">
+                <PathIcon Data="{StaticResource IconCheck}" Width="15" Height="15" Foreground="{DynamicResource Accent}" />
+                <TextBlock Text="{Binding TmdbKeyConnectedText}" FontSize="12" />
+              </StackPanel>
+            </Border>
+
+            <Border Background="{DynamicResource WarningSoft}" CornerRadius="10" Padding="16" IsVisible="{Binding !HasTmdbKey}">
+              <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="5">
+                  <TextBlock Text="{loc:Tr movies.titles}" FontWeight="SemiBold" Foreground="{DynamicResource Warning}" />
+                  <TextBlock Text="{loc:Tr movies.titlesHint}" Classes="caption" TextWrapping="Wrap" MaxWidth="700" />
+                </StackPanel>
+                <Button Grid.Column="1" Classes="secondary" Content="{loc:Tr nav.settings}" Command="{Binding OpenSettingsCommand}"
+                        VerticalAlignment="Center" Margin="14,0,0,0" />
+              </Grid>
+            </Border>
+
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+              <Border Background="{DynamicResource AppBackground}" BorderBrush="{DynamicResource Divider}"
+                      BorderThickness="1" CornerRadius="23" Height="44">
+                <Grid ColumnDefinitions="Auto,*">
+                  <PathIcon Data="{StaticResource IconSearch}" Width="16" Height="16" Margin="15,0,4,0"
+                            Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
+                  <TextBox Grid.Column="1" Text="{Binding OnlineQuery, Mode=TwoWay}" Background="Transparent"
+                           BorderThickness="0" Watermark="{loc:Tr movies.searchTmdb}" MinHeight="40" />
+                </Grid>
+              </Border>
+              <Button Grid.Column="1" Content="{loc:Tr movies.searchOnline}" Classes="primary" Command="{Binding SearchOnlineCommand}"
+                      IsEnabled="{Binding HasTmdbKey}" />
+            </Grid>
+
+            <StackPanel Orientation="Horizontal" Spacing="9">
+              <ProgressBar IsIndeterminate="True" Width="60" IsVisible="{Binding IsOnlineBusy}" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding OnlineStatus}" Classes="caption" TextWrapping="Wrap" VerticalAlignment="Center" />
+            </StackPanel>
+
+            <ItemsControl ItemsSource="{Binding OnlineResults}" IsVisible="{Binding HasOnlineResults}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Border BorderBrush="{DynamicResource DividerSoft}" BorderThickness="0,0,0,1" Padding="4,12">
+                    <Grid ColumnDefinitions="54,*,Auto" ColumnSpacing="14">
+                      <Border Width="48" Height="64" CornerRadius="6" Background="{DynamicResource AccentSoft}"
+                              ClipToBounds="True">
+                        <StackPanel VerticalAlignment="Center" Spacing="3" Margin="4">
+                          <TextBlock Text="{Binding Initial}" FontFamily="{DynamicResource SerifFont}" FontSize="22"
+                                     Foreground="{DynamicResource Accent}" HorizontalAlignment="Center" />
+                          <TextBlock Text="TMDB" FontSize="8" LetterSpacing="1" Foreground="{DynamicResource TextSecondary}"
+                                     HorizontalAlignment="Center" />
+                        </StackPanel>
+                      </Border>
+                      <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="13.5"
+                                   TextTrimming="CharacterEllipsis" MaxLines="1" />
+                        <TextBlock Text="{Binding Overview}" Classes="caption" TextTrimming="CharacterEllipsis"
+                                   MaxLines="2" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding MetaLine}" Classes="caption" FontSize="11"
+                                   Foreground="{DynamicResource TextTertiary}" />
+                      </StackPanel>
+                      <StackPanel Grid.Column="2" Spacing="4" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding RatingText}" Classes="stars" HorizontalAlignment="Right" />
+                        <Button Classes="secondary" Content="{loc:Tr books.add}" Command="{Binding AddCommand}"
+                                IsEnabled="{Binding CanImport}" MinWidth="82" />
+                      </StackPanel>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <TextBlock Text="{loc:Tr movies.noTmdb}" Classes="caption" TextWrapping="Wrap" />
+          </StackPanel>
+        </Border>
+
+        <TextBlock Text="{loc:Tr movies.demoNote}" Classes="caption" TextWrapping="Wrap" MaxWidth="980" />
+      </StackPanel>
+    </ScrollViewer>
+
+    <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" Height="2" VerticalAlignment="Top" />
+  </Grid>
+</UserControl>

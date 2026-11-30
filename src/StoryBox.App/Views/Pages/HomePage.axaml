@@ -1,0 +1,281 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:StoryBox.Localization"
+             xmlns:controls="using:StoryBox.Views.Controls"
+             xmlns:vm="using:StoryBox.ViewModels.Shared"
+             x:Class="StoryBox.Views.Pages.HomePage">
+  <UserControl.Styles>
+    <Style Selector="Border.hero">
+      <Setter Property="CornerRadius" Value="22" />
+      <Setter Property="ClipToBounds" Value="True" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Divider}" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="TextBlock.hero-rule">
+      <Setter Property="FontSize" Value="10" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="LetterSpacing" Value="2.5" />
+      <Setter Property="Foreground" Value="{DynamicResource TextTertiary}" />
+    </Style>
+    <Style Selector="TextBlock.hero-title">
+      <Setter Property="FontFamily" Value="{DynamicResource SerifFont}" />
+      <Setter Property="FontSize" Value="40" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{DynamicResource HeroText}" />
+    </Style>
+    <Style Selector="Button.shelf-chip">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Divider}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="999" />
+      <Setter Property="Padding" Value="14,6" />
+      <Setter Property="MinHeight" Value="32" />
+      <Setter Property="FontSize" Value="12.5" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Button.shelf-chip.active">
+      <Setter Property="Background" Value="{DynamicResource AccentSoft}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
+      <Setter Property="Foreground" Value="{DynamicResource AccentContrast}" />
+    </Style>
+    <Style Selector="Border.shelf-card">
+      <Setter Property="CornerRadius" Value="14" />
+      <Setter Property="ClipToBounds" Value="True" />
+      <Setter Property="BoxShadow" Value="0 6 18 0 #26000000" />
+    </Style>
+    <Style Selector="Border.type-badge">
+      <Setter Property="Background" Value="{DynamicResource Surface}" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="6,3" />
+    </Style>
+    <Style Selector="TextBlock.type-badge-text">
+      <Setter Property="FontSize" Value="8.5" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="LetterSpacing" Value="0.8" />
+      <Setter Property="Foreground" Value="{DynamicResource TextTertiary}" />
+    </Style>
+    <Style Selector="Border.rating-chip">
+      <Setter Property="Background" Value="{DynamicResource Surface}" />
+      <Setter Property="CornerRadius" Value="999" />
+      <Setter Property="Padding" Value="6,3" />
+    </Style>
+    <Style Selector="TextBlock.shelf-title">
+      <Setter Property="FontSize" Value="15" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+      <Setter Property="MaxLines" Value="2" />
+    </Style>
+    <Style Selector="TextBlock.shelf-meta">
+      <Setter Property="FontSize" Value="11.5" />
+      <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+      <Setter Property="MaxLines" Value="1" />
+    </Style>
+    <Style Selector="TextBlock.shelf-line">
+      <Setter Property="FontSize" Value="11.5" />
+      <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+      <Setter Property="MaxLines" Value="1" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+      <StackPanel Margin="38,14,38,52" Spacing="24" MaxWidth="1560" HorizontalAlignment="Stretch">
+
+        <!-- Hero (250px, no subtitle, no CTA on hero) -->
+        <Border Height="250" Classes="hero" Background="{DynamicResource HeroStart}">
+          <Grid>
+            <!-- Border lines top/bottom -->
+            <Border Height="1" Background="{DynamicResource Divider}" VerticalAlignment="Top" Margin="0,28,0,0" />
+            <Border Height="1" Background="{DynamicResource Divider}" VerticalAlignment="Bottom" Margin="0,0,0,28" />
+
+            <!-- Concentric rings top-right -->
+            <Ellipse Width="260" Height="260" Stroke="#2DD8A878" StrokeThickness="1"
+                     HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-60,-90,0"
+                     IsHitTestVisible="False" />
+            <Ellipse Width="170" Height="170" Stroke="#22D8A878" StrokeThickness="1"
+                     HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-20,-40,0"
+                     IsHitTestVisible="False" />
+            <Ellipse Width="90" Height="90" Stroke="#1AD8A878" StrokeThickness="1"
+                     HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,10,-10,0"
+                     IsHitTestVisible="False" />
+
+            <!-- Stars -->
+            <PathIcon Data="{StaticResource IconStar}" Width="4" Height="4" Foreground="#3AD8A878" Opacity="0.8"
+                      HorizontalAlignment="Left" VerticalAlignment="Top" Margin="110,100,0,0" IsHitTestVisible="False" />
+            <PathIcon Data="{StaticResource IconStar}" Width="3" Height="3" Foreground="#3AD8A878" Opacity="0.6"
+                      HorizontalAlignment="Left" VerticalAlignment="Top" Margin="240,150,0,0" IsHitTestVisible="False" />
+            <PathIcon Data="{StaticResource IconStar}" Width="4" Height="4" Foreground="#3AD8A878" Opacity="0.8"
+                      HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,95,-115,0" IsHitTestVisible="False" />
+
+            <!-- Monograms -->
+            <TextBlock Text="S" FontFamily="{DynamicResource SerifFont}" FontSize="200"
+                       Foreground="{DynamicResource Accent}" Opacity="0.09"
+                       HorizontalAlignment="Left" VerticalAlignment="Center" Margin="60,0,0,0"
+                       IsHitTestVisible="False" />
+            <TextBlock Text="B" FontFamily="{DynamicResource SerifFont}" FontSize="200"
+                       Foreground="{DynamicResource Accent}" Opacity="0.09"
+                       HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,60,0"
+                       IsHitTestVisible="False" />
+
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="16">
+              <TextBlock Text="{loc:Tr home.eyebrow}" Classes="hero-rule" HorizontalAlignment="Center" />
+              <TextBlock Text="{loc:Tr home.heroTitle}" Classes="hero-title" HorizontalAlignment="Center"
+                         TextWrapping="Wrap" TextAlignment="Center" MaxWidth="700" />
+            </StackPanel>
+          </Grid>
+        </Border>
+
+        <!-- Taste chips -->
+        <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center" Margin="0,-6,0,0">
+          <Button Classes="shelf-chip" Classes.active="{Binding IsTasteAll}"
+                  Command="{Binding SetTasteFilterCommand}" CommandParameter="All"
+                  Content="{loc:Tr common.all}" />
+          <Button Classes="shelf-chip" Classes.active="{Binding IsTasteBooks}"
+                  Command="{Binding SetTasteFilterCommand}" CommandParameter="Books"
+                  Content="{loc:Tr common.books}" />
+          <Button Classes="shelf-chip" Classes.active="{Binding IsTasteFilms}"
+                  Command="{Binding SetTasteFilterCommand}" CommandParameter="Films"
+                  Content="{loc:Tr common.films}" />
+          <Button Classes="shelf-chip" Classes.active="{Binding IsTasteSeries}"
+                  Command="{Binding SetTasteFilterCommand}" CommandParameter="Series"
+                  Content="{loc:Tr common.series}" />
+        </StackPanel>
+
+        <!-- Helper: shelf visibility follows the taste filter -->
+        <StackPanel x:Name="Shelves" Spacing="28">
+
+          <!-- Popular books -->
+          <StackPanel Spacing="14" IsVisible="{Binding IsTasteAllOrBooks}">
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Bottom">
+                <TextBlock Text="{loc:Tr home.popularBooks}" Classes="section-title" FontSize="20"
+                           FontWeight="SemiBold" VerticalAlignment="Bottom" />
+                <TextBlock Text="{loc:Tr home.shelfBooksSubtitle}" Classes="caption" FontSize="12.5"
+                           VerticalAlignment="Bottom" Margin="0,2,0,0" />
+              </StackPanel>
+              <Button Grid.Column="1" Classes="ghost" Command="{Binding BrowseBooksCommand}" Padding="8,6">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <TextBlock Text="{loc:Tr home.seeAll}" FontSize="12.5" VerticalAlignment="Center" />
+                  <PathIcon Data="{StaticResource IconArrowRight}" Width="12" Height="12" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+            </Grid>
+            <ScrollViewer HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
+              <ItemsControl ItemsSource="{Binding PopularBooks}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="18" /></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <controls:HomeBookCard DataContext="{Binding}" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </StackPanel>
+
+          <!-- Popular films -->
+          <StackPanel Spacing="14" IsVisible="{Binding IsTasteAllOrFilms}">
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Bottom">
+                <TextBlock Text="{loc:Tr home.popularMovies}" Classes="section-title" FontSize="20"
+                           FontWeight="SemiBold" VerticalAlignment="Bottom" />
+                <TextBlock Text="{loc:Tr home.shelfMoviesSubtitle}" Classes="caption" FontSize="12.5"
+                           VerticalAlignment="Bottom" Margin="0,2,0,0" />
+              </StackPanel>
+              <Button Grid.Column="1" Classes="ghost" Command="{Binding BrowseMoviesCommand}" Padding="8,6">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <TextBlock Text="{loc:Tr home.seeAll}" FontSize="12.5" VerticalAlignment="Center" />
+                  <PathIcon Data="{StaticResource IconArrowRight}" Width="12" Height="12" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+            </Grid>
+            <ScrollViewer HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
+              <ItemsControl ItemsSource="{Binding PopularMovies}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="18" /></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <controls:HomeMovieCard DataContext="{Binding}" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </StackPanel>
+
+          <!-- Popular series -->
+          <StackPanel Spacing="14" IsVisible="{Binding IsTasteAllOrSeries}">
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Bottom">
+                <TextBlock Text="{loc:Tr home.popularSeries}" Classes="section-title" FontSize="20"
+                           FontWeight="SemiBold" VerticalAlignment="Bottom" />
+                <TextBlock Text="{loc:Tr home.shelfSeriesSubtitle}" Classes="caption" FontSize="12.5"
+                           VerticalAlignment="Bottom" Margin="0,2,0,0" />
+              </StackPanel>
+              <Button Grid.Column="1" Classes="ghost" Command="{Binding BrowseSeriesCommand}" Padding="8,6">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <TextBlock Text="{loc:Tr home.seeAll}" FontSize="12.5" VerticalAlignment="Center" />
+                  <PathIcon Data="{StaticResource IconArrowRight}" Width="12" Height="12" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+            </Grid>
+            <ScrollViewer HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
+              <ItemsControl ItemsSource="{Binding PopularSeries}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="18" /></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <controls:HomeMovieCard DataContext="{Binding}" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </StackPanel>
+
+          <!-- Your taste -->
+          <StackPanel Spacing="14" IsVisible="{Binding HasTasteItems}">
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Bottom">
+                <TextBlock Text="{loc:Tr home.tasteTitle}" Classes="section-title" FontSize="20"
+                           FontWeight="SemiBold" VerticalAlignment="Bottom" />
+                <TextBlock Text="{loc:Tr home.shelfTasteSubtitle}" Classes="caption" FontSize="12.5"
+                           VerticalAlignment="Bottom" Margin="0,2,0,0" />
+              </StackPanel>
+              <Button Grid.Column="1" Classes="ghost" Command="{Binding BrowseAllTasteCommand}" Padding="8,6">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <TextBlock Text="{loc:Tr home.seeAll}" FontSize="12.5" VerticalAlignment="Center" />
+                  <PathIcon Data="{StaticResource IconArrowRight}" Width="12" Height="12" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+            </Grid>
+            <ScrollViewer HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
+              <ItemsControl ItemsSource="{Binding TasteItems}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="18" /></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.DataTemplates>
+                  <DataTemplate DataType="vm:BookCardViewModel">
+                    <controls:HomeBookCard DataContext="{Binding}" />
+                  </DataTemplate>
+                  <DataTemplate DataType="vm:MovieCardViewModel">
+                    <controls:HomeMovieCard DataContext="{Binding}" />
+                  </DataTemplate>
+                </ItemsControl.DataTemplates>
+              </ItemsControl>
+            </ScrollViewer>
+          </StackPanel>
+
+        </StackPanel>
+
+      </StackPanel>
+    </ScrollViewer>
+
+    <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" Height="2" VerticalAlignment="Top" />
+  </Grid>
+</UserControl>

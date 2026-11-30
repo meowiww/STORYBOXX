@@ -1,0 +1,124 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vlc="using:LibVLCSharp.Avalonia"
+             x:Class="StoryBox.Views.Pages.PlayerPage">
+  <Grid RowDefinitions="Auto,*,Auto" Background="#141110">
+
+    <!-- Top bar -->
+    <Border Grid.Row="0" Background="#1C1815" BorderBrush="#2E2823" BorderThickness="0,0,0,1" Padding="22,10">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <Button Classes="ghost" Command="{Binding BackCommand}" Foreground="#E8DFD2" Padding="8,6">
+          <StackPanel Orientation="Horizontal" Spacing="7">
+            <PathIcon Data="{StaticResource IconArrowLeft}" Width="15" Height="15" />
+            <TextBlock Text="Back" Foreground="#E8DFD2" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+        <StackPanel Grid.Column="1" Margin="18,0,0,0" VerticalAlignment="Center" Spacing="1">
+          <TextBlock Text="{Binding Movie.Title}" FontFamily="{DynamicResource SerifFont}" FontSize="15"
+                     FontWeight="SemiBold" Foreground="#F1E9DD" TextTrimming="CharacterEllipsis" MaxLines="1" />
+          <TextBlock Text="{Binding VideoNote}" FontSize="10.5" Foreground="#A2937F"
+                     TextTrimming="CharacterEllipsis" MaxLines="1" />
+        </StackPanel>
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6">
+          <Button Classes="ghost" Foreground="#E8DFD2" Command="{Binding AddBookmarkCommand}"
+                  ToolTip.Tip="Bookmark this moment">
+            <PathIcon Data="{StaticResource IconBookmark}" Width="15" Height="15" />
+          </Button>
+          <Button Classes="ghost" Foreground="#E8DFD2" Click="OnFullscreenClick" ToolTip.Tip="Fullscreen (F)">
+            <PathIcon Data="{StaticResource IconFullscreen}" Width="15" Height="15" />
+          </Button>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- Video surface -->
+    <Grid Grid.Row="1" Background="#0C0A09">
+      <vlc:VideoView MediaPlayer="{Binding MediaPlayer}" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
+
+      <Border IsVisible="{Binding IsBuffering}" Background="#66000000">
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12">
+          <ProgressBar IsIndeterminate="True" Width="170" />
+          <TextBlock Text="Buffering…" Foreground="#E8DFD2" HorizontalAlignment="Center" FontSize="12" />
+        </StackPanel>
+      </Border>
+
+      <Border IsVisible="{Binding HasPlaybackError}" Background="#B3120F0D">
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12" MaxWidth="480" Margin="30">
+          <PathIcon Data="{StaticResource IconInfo}" Width="30" Height="30" Foreground="#D8A85F" />
+          <TextBlock Text="{Binding PlaybackError}" Foreground="#F1E9DD" TextWrapping="Wrap"
+                     TextAlignment="Center" FontSize="14" />
+          <TextBlock Text="Use “Attach video” on the film page to choose a file that exists on this computer."
+                     Foreground="#A2937F" TextWrapping="Wrap" TextAlignment="Center" FontSize="11.5" />
+          <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center" Margin="0,6,0,0">
+            <Button Classes="secondary" Content="Film details" Command="{Binding OpenDetailsCommand}" />
+            <Button Classes="ghost" Content="Back" Foreground="#E8DFD2" Command="{Binding BackCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <Border IsVisible="{Binding !IsReady}" Background="#0C0A09" IsHitTestVisible="False">
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10">
+          <PathIcon Data="{StaticResource IconPlay}" Width="30" Height="30" Foreground="#4A4139" />
+          <TextBlock Text="Opening the projection room…" Foreground="#6E6357" FontSize="11.5" />
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <!-- Controls -->
+    <Border Grid.Row="2" Background="#1C1815" BorderBrush="#2E2823" BorderThickness="0,1,0,0" Padding="22,12">
+      <StackPanel Spacing="9">
+        <Grid ColumnDefinitions="Auto,*,Auto">
+          <TextBlock Text="{Binding CurrentTimeText}" FontSize="11.5" Foreground="#C9BBAA"
+                     VerticalAlignment="Center" MinWidth="52" />
+          <Slider Grid.Column="1" Minimum="0" Maximum="{Binding DurationSeconds}"
+                  Value="{Binding SeekSeconds, Mode=TwoWay}" Margin="12,0" VerticalAlignment="Center"
+                  IsEnabled="{Binding IsReady}" />
+          <TextBlock Grid.Column="2" Text="{Binding DurationText}" FontSize="11.5" Foreground="#A2937F"
+                     VerticalAlignment="Center" MinWidth="52" TextAlignment="Right" />
+        </Grid>
+
+        <Grid ColumnDefinitions="*,Auto,*">
+          <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+            <Button Classes="ghost" Foreground="#E8DFD2" Command="{Binding SkipBackwardCommand}"
+                    ToolTip.Tip="Back 10 seconds">
+              <PathIcon Data="{StaticResource IconRewind}" Width="16" Height="16" />
+            </Button>
+            <Button Width="48" Height="48" CornerRadius="24" Background="#A1815D"
+                    Command="{Binding TogglePlayCommand}" ToolTip.Tip="Play / pause (Space)">
+              <Panel>
+                <PathIcon Data="{StaticResource IconPlay}" Width="18" Height="18" Foreground="#241F1B"
+                          IsVisible="{Binding !IsPlaying}" />
+                <PathIcon Data="{StaticResource IconPause}" Width="18" Height="18" Foreground="#241F1B"
+                          IsVisible="{Binding IsPlaying}" />
+              </Panel>
+            </Button>
+            <Button Classes="ghost" Foreground="#E8DFD2" Command="{Binding SkipForwardCommand}"
+                    ToolTip.Tip="Forward 10 seconds">
+              <PathIcon Data="{StaticResource IconForward}" Width="16" Height="16" />
+            </Button>
+          </StackPanel>
+
+          <TextBlock Grid.Column="1" Text="{Binding BookmarkFeedback}" FontSize="11" Foreground="#C7A46E"
+                     VerticalAlignment="Center" IsVisible="{Binding HasBookmarkFeedback}" />
+
+          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center"
+                      HorizontalAlignment="Right">
+            <Button Classes="ghost" Foreground="#E8DFD2" Command="{Binding ToggleMuteCommand}" ToolTip.Tip="Mute (M)">
+              <Panel>
+                <PathIcon Data="{StaticResource IconVolume}" Width="16" Height="16" IsVisible="{Binding !IsMuted}" />
+                <PathIcon Data="{StaticResource IconMute}" Width="16" Height="16" IsVisible="{Binding IsMuted}" />
+              </Panel>
+            </Button>
+            <Slider Minimum="0" Maximum="100" Value="{Binding Volume, Mode=TwoWay}" Width="110"
+                    VerticalAlignment="Center" />
+            <TextBlock Text="{Binding Volume, StringFormat={}{0}%}" FontSize="11" Foreground="#A2937F"
+                       Width="38" VerticalAlignment="Center" />
+            <Button Classes="ghost" Foreground="#E8DFD2" Click="OnFullscreenClick" ToolTip.Tip="Fullscreen (F)">
+              <PathIcon Data="{StaticResource IconFullscreen}" Width="15" Height="15" />
+            </Button>
+          </StackPanel>
+        </Grid>
+      </StackPanel>
+    </Border>
+  </Grid>
+</UserControl>

@@ -1,0 +1,56 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="StoryBox.Views.SplashWindow"
+        Title="STORYBOX"
+        Width="720" Height="470"
+        SystemDecorations="None"
+        CanResize="False"
+        WindowStartupLocation="CenterScreen"
+        Background="#292522"
+        ShowInTaskbar="True">
+  <Window.Styles>
+    <Style Selector="StackPanel.splash-content">
+      <Style.Animations>
+        <Animation Duration="0:0:1.1" FillMode="Forward">
+          <KeyFrame Cue="0%">
+            <Setter Property="Opacity" Value="0" />
+          </KeyFrame>
+          <KeyFrame Cue="100%">
+            <Setter Property="Opacity" Value="1" />
+          </KeyFrame>
+        </Animation>
+      </Style.Animations>
+    </Style>
+  </Window.Styles>
+
+  <Grid>
+    <StackPanel Classes="splash-content" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="0">
+      <Border Width="116" Height="116" CornerRadius="26" BoxShadow="0 18 44 0 #66000000" Margin="0,0,0,26">
+        <Image Source="avares://STORYBOX/Assets/storybox-icon-512.png" Width="116" Height="116" />
+      </Border>
+
+      <TextBlock Text="STORYBOX" HorizontalAlignment="Center"
+                 FontFamily="{DynamicResource SerifFont}" FontSize="38" FontWeight="SemiBold"
+                 LetterSpacing="5" Foreground="#F5F0E8" />
+      <TextBlock Text="Читай. Смотри. Открывай." HorizontalAlignment="Center" Margin="0,10,0,0"
+                 FontFamily="{DynamicResource SerifFont}" FontSize="15" Foreground="#B9A896" LetterSpacing="0.6" />
+
+      <ProgressBar x:Name="LoadingBar" IsIndeterminate="True" Width="230" Height="3" Margin="0,42,0,14"
+                   Foreground="#C2A077" Background="#3B332B" CornerRadius="2" />
+      <TextBlock x:Name="StatusText" Text="Preparing your library…" HorizontalAlignment="Center"
+                 FontSize="11" LetterSpacing="1.1" Foreground="#9C8D7F" />
+      <TextBlock x:Name="ErrorText" IsVisible="False" HorizontalAlignment="Center" TextWrapping="Wrap"
+                 MaxWidth="540" TextAlignment="Center" Foreground="#D08A7B" FontSize="12" Margin="0,14,0,0" />
+    </StackPanel>
+
+    <StackPanel VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,26" Spacing="3">
+      <TextBlock Text="A LOCAL-FIRST READING AND CINEMA SPACE" HorizontalAlignment="Center"
+                 FontSize="9" LetterSpacing="1.7" Foreground="#7E7064" />
+      <TextBlock Text="v1.0.0" HorizontalAlignment="Center" FontSize="9" Foreground="#5E534A" />
+    </StackPanel>
+
+    <Button x:Name="CloseButton" IsVisible="False" Content="Close" HorizontalAlignment="Right"
+            VerticalAlignment="Top" Margin="18" Classes="ghost" Click="OnCloseClick"
+            Foreground="#D8C8B7" />
+  </Grid>
+</Window>

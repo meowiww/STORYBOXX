@@ -1,0 +1,125 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:StoryBox.Localization"
+             xmlns:controls="using:StoryBox.Views.Controls"
+             x:Class="StoryBox.Views.Pages.SearchPage">
+  <Grid>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+      <StackPanel Margin="40,26,40,54" Spacing="24" MaxWidth="1560" HorizontalAlignment="Stretch">
+
+        <StackPanel Spacing="6">
+          <TextBlock Text="{loc:Tr search.eyebrow}" Classes="eyebrow" />
+          <TextBlock Text="{loc:Tr search.page}" Classes="page-title" />
+          <TextBlock Text="{loc:Tr search.subtitle}"
+                     Classes="muted" TextWrapping="Wrap" MaxWidth="760" />
+        </StackPanel>
+
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+          <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Divider}"
+                  BorderThickness="1" CornerRadius="12">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+              <PathIcon Data="{StaticResource IconSearch}" Width="18" Height="18" Margin="16,0,6,0"
+                        Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
+              <TextBox Grid.Column="1" Text="{Binding Query, Mode=TwoWay}" Background="Transparent" BorderThickness="0"
+                       Watermark="{loc:Tr search.watermark}" MinHeight="50" FontSize="15" />
+              <Button Grid.Column="2" Classes="ghost" Content="{loc:Tr search.page}" Margin="0,0,8,0"
+                      Command="{Binding RunSearchCommand}" />
+            </Grid>
+          </Border>
+          <Button Grid.Column="1" Classes="primary" Content="{loc:Tr search.page}" Command="{Binding RunSearchCommand}" Padding="24,10" />
+        </Grid>
+
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <TextBlock Text="{loc:Tr search.filter}" Classes="eyebrow" VerticalAlignment="Center" Margin="0,0,4,0" />
+          <Button Classes="chip" Classes.active="{Binding IsAllKind}"
+                  Content="{loc:Tr common.all}" Command="{Binding SetKindCommand}" CommandParameter="All" />
+          <Button Classes="chip" Classes.active="{Binding IsBooksKind}"
+                  Content="{loc:Tr common.books}" Command="{Binding SetKindCommand}" CommandParameter="Books" />
+          <Button Classes="chip" Classes.active="{Binding IsFilmsKind}"
+                  Content="{loc:Tr common.films}" Command="{Binding SetKindCommand}" CommandParameter="Films" />
+        </StackPanel>
+
+        <Border IsVisible="{Binding IsOffline}" Background="{DynamicResource WarningSoft}" CornerRadius="10" Padding="13">
+          <TextBlock Text="{loc:Tr search.offline}"
+                     Foreground="{DynamicResource Warning}" FontSize="12" TextWrapping="Wrap" />
+        </Border>
+
+        <StackPanel Spacing="10" IsVisible="{Binding !HasSearched}">
+          <TextBlock Text="{loc:Tr search.try}" Classes="eyebrow" />
+          <ItemsControl ItemsSource="{Binding Suggestions}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Button Classes="chip" Content="{Binding}" Margin="0,0,8,8"
+                        Command="{Binding $parent[ItemsControl].DataContext.SearchSuggestionCommand}"
+                        CommandParameter="{Binding}" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Text="{loc:Tr search.suggestionsHint}"
+                     Classes="caption" TextWrapping="Wrap" />
+        </StackPanel>
+
+        <Border IsVisible="{Binding HasError}" Background="{DynamicResource DangerSoft}" CornerRadius="10" Padding="14,12">
+          <TextBlock Text="{Binding ErrorMessage}" Foreground="{DynamicResource Danger}" TextWrapping="Wrap" />
+        </Border>
+
+        <TextBlock Text="{Binding ResultSummary}" FontWeight="SemiBold" FontSize="13" IsVisible="{Binding HasSearched}" />
+
+        <Border Classes="card" Padding="52" IsVisible="{Binding !HasAnyResults}">
+          <StackPanel Spacing="10" HorizontalAlignment="Center">
+            <PathIcon Data="{StaticResource IconSearch}" Width="34" Height="34" Foreground="{DynamicResource Accent}" />
+            <TextBlock Text="{loc:Tr search.searchShelves}" Classes="section-title" HorizontalAlignment="Center" />
+            <TextBlock Text="{loc:Tr search.searchShelvesHint}"
+                       Classes="muted" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="520" />
+            <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center" Margin="0,6,0,0">
+              <Button Classes="primary" Content="{loc:Tr common.books}" Command="{Binding OpenBooksCommand}" />
+              <Button Classes="secondary" Content="{loc:Tr common.films}" Command="{Binding OpenMoviesCommand}" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <StackPanel Spacing="14" IsVisible="{Binding HasBookResults}">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <TextBlock Text="{loc:Tr common.books}" Classes="eyebrow" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding ResultsHeading}" Classes="caption" VerticalAlignment="Center" />
+          </StackPanel>
+          <ItemsControl ItemsSource="{Binding BookResults}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Border Margin="0,0,22,28"><controls:BookCard /></Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+
+        <StackPanel Spacing="14" IsVisible="{Binding HasMovieResults}">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <TextBlock Text="{loc:Tr common.films}" Classes="eyebrow" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding ResultsHeading}" Classes="caption" VerticalAlignment="Center" />
+          </StackPanel>
+          <ItemsControl ItemsSource="{Binding MovieResults}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Border Margin="0,0,22,28"><controls:MovieCard /></Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+
+        <TextBlock Text="{loc:Tr search.localOnly}"
+                   Classes="caption" TextWrapping="Wrap" MaxWidth="900" />
+      </StackPanel>
+    </ScrollViewer>
+
+    <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" Height="2" VerticalAlignment="Top" />
+  </Grid>
+</UserControl>

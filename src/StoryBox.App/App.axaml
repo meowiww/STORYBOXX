@@ -1,0 +1,69 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:StoryBox.ViewModels.Pages"
+             xmlns:views="using:StoryBox.Views.Pages"
+             x:Class="StoryBox.App"
+             Name="STORYBOX"
+             RequestedThemeVariant="Dark">
+  <Application.DataTemplates>
+    <DataTemplate DataType="{x:Type vm:HomePageViewModel}">
+      <views:HomePage />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type vm:BooksPageViewModel}">
+      <views:BooksPage />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type vm:BookDetailsPageViewModel}">
+      <views:BookDetailsPage />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type vm:ReaderPageViewModel}">
+      <views:ReaderPage />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type vm:MoviesPageViewModel}">
+      <views:MoviesPage />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type vm:MovieDetailsPageViewModel}">
+      <views:MovieDetailsPage />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type vm:PlayerPageViewModel}">
+      <views:PlayerPage />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type vm:LibraryPageViewModel}">
+      <views:LibraryPage />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type vm:BookmarksPageViewModel}">
+      <views:BookmarksPage />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type vm:HistoryPageViewModel}">
+      <views:HistoryPage />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type vm:ProfilePageViewModel}">
+      <views:ProfilePage />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type vm:SettingsPageViewModel}">
+      <views:SettingsPage />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type vm:SearchPageViewModel}">
+      <views:SearchPage />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type vm:SeriesPageViewModel}">
+      <views:SeriesPage />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type vm:PlaceholderPageViewModel}">
+      <views:PlaceholderPage />
+    </DataTemplate>
+  </Application.DataTemplates>
+
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://STORYBOX/Resources/Styles/Palette.axaml" />
+        <ResourceInclude Source="avares://STORYBOX/Resources/Styles/Icons.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
+
+  <Application.Styles>
+    <FluentTheme />
+    <StyleInclude Source="avares://STORYBOX/Resources/Styles/Controls.axaml" />
+  </Application.Styles>
+</Application>
