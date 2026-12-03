@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:StoryBox.Localization"
              x:Class="StoryBox.Views.Pages.ReaderPage">
   <Grid RowDefinitions="Auto,*,Auto" Background="{Binding PageBrush}">
 
@@ -10,7 +11,7 @@
         <Button Classes="ghost" Command="{Binding BackCommand}" Foreground="{Binding TextBrush}" Padding="8,6">
           <StackPanel Orientation="Horizontal" Spacing="7">
             <PathIcon Data="{StaticResource IconArrowLeft}" Width="15" Height="15" />
-            <TextBlock Text="Library" Foreground="{Binding TextBrush}" VerticalAlignment="Center" />
+            <TextBlock Text="{loc:Tr reader.back}" Foreground="{Binding TextBrush}" VerticalAlignment="Center" />
           </StackPanel>
         </Button>
 
@@ -22,29 +23,29 @@
         </StackPanel>
 
         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
-          <Button Classes="ghost" Command="{Binding ToggleTocCommand}" Foreground="{Binding TextBrush}" ToolTip.Tip="Table of contents">
+          <Button Classes="ghost" Command="{Binding ToggleTocCommand}" Foreground="{Binding TextBrush}" ToolTip.Tip="{loc:Tr reader.tooltipToc}">
             <PathIcon Data="{StaticResource IconList}" Width="16" Height="16" />
           </Button>
-          <Button Classes="ghost" Command="{Binding ToggleSearchCommand}" Foreground="{Binding TextBrush}" ToolTip.Tip="Search in book">
+          <Button Classes="ghost" Command="{Binding ToggleSearchCommand}" Foreground="{Binding TextBrush}" ToolTip.Tip="{loc:Tr reader.tooltipSearch}">
             <PathIcon Data="{StaticResource IconSearch}" Width="16" Height="16" />
           </Button>
-          <Button Classes="ghost" Command="{Binding ToggleBookmarksCommand}" Foreground="{Binding TextBrush}" ToolTip.Tip="Bookmarks">
+          <Button Classes="ghost" Command="{Binding ToggleBookmarksCommand}" Foreground="{Binding TextBrush}" ToolTip.Tip="{loc:Tr reader.tooltipBookmarks}">
             <PathIcon Data="{StaticResource IconBookmark}" Width="16" Height="16" />
           </Button>
-          <Button Classes="ghost" Command="{Binding ToggleNotesCommand}" Foreground="{Binding TextBrush}" ToolTip.Tip="Notes">
+          <Button Classes="ghost" Command="{Binding ToggleNotesCommand}" Foreground="{Binding TextBrush}" ToolTip.Tip="{loc:Tr reader.tooltipNotes}">
             <PathIcon Data="{StaticResource IconNote}" Width="16" Height="16" />
           </Button>
           <Border Width="1" Height="20" Background="{Binding MutedBrush}" Opacity="0.35" Margin="5,0" />
           <Button Classes="ghost" Content="A−" Command="{Binding DecreaseFontCommand}" Foreground="{Binding TextBrush}"
-                  FontSize="12" ToolTip.Tip="Smaller text" />
+                  FontSize="12" ToolTip.Tip="{loc:Tr reader.smaller}" />
           <Button Classes="ghost" Content="A+" Command="{Binding IncreaseFontCommand}" Foreground="{Binding TextBrush}"
-                  FontSize="12" ToolTip.Tip="Larger text" />
+                  FontSize="12" ToolTip.Tip="{loc:Tr reader.larger}" />
           <Border Width="1" Height="20" Background="{Binding MutedBrush}" Opacity="0.35" Margin="5,0" />
-          <Button Classes="ghost" Classes.active="{Binding IsLightTheme}" Content="Light" FontSize="11"
+          <Button Classes="ghost" Classes.active="{Binding IsLightTheme}" Content="{loc:Tr reader.light}" FontSize="11"
                   Foreground="{Binding TextBrush}" Command="{Binding SetReaderThemeCommand}" CommandParameter="Light" />
-          <Button Classes="ghost" Classes.active="{Binding IsSepiaTheme}" Content="Sepia" FontSize="11"
+          <Button Classes="ghost" Classes.active="{Binding IsSepiaTheme}" Content="{loc:Tr reader.sepia}" FontSize="11"
                   Foreground="{Binding TextBrush}" Command="{Binding SetReaderThemeCommand}" CommandParameter="Sepia" />
-          <Button Classes="ghost" Classes.active="{Binding IsNightTheme}" Content="Night" FontSize="11"
+          <Button Classes="ghost" Classes.active="{Binding IsNightTheme}" Content="{loc:Tr reader.night}" FontSize="11"
                   Foreground="{Binding TextBrush}" Command="{Binding SetReaderThemeCommand}" CommandParameter="Night" />
         </StackPanel>
       </Grid>
@@ -81,7 +82,7 @@
               <PathIcon Data="{StaticResource IconInfo}" Width="24" Height="24" Foreground="{DynamicResource Warning}" />
               <TextBlock Text="{Binding ErrorMessage}" TextWrapping="Wrap" TextAlignment="Center"
                          Foreground="{DynamicResource Warning}" MaxWidth="480" />
-              <TextBlock Text="Books from Open Library contain metadata only. Import a TXT or EPUB edition to read it here."
+              <TextBlock Text="{loc:Tr reader.metadataOnly}"
                          Classes="caption" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="480" />
             </StackPanel>
           </Border>
@@ -89,7 +90,7 @@
           <Border IsVisible="{Binding IsBusy}" Padding="26">
             <StackPanel Spacing="10" HorizontalAlignment="Center">
               <ProgressBar IsIndeterminate="True" Width="160" />
-              <TextBlock Text="Preparing pages…" Classes="caption" />
+              <TextBlock Text="{loc:Tr reader.preparing}" Classes="caption" />
             </StackPanel>
           </Border>
         </StackPanel>
@@ -102,11 +103,11 @@
         <StackPanel Margin="20,18">
           <Grid ColumnDefinitions="*,Auto">
             <StackPanel Spacing="2">
-              <TextBlock Text="CONTENTS" Classes="eyebrow" Foreground="{Binding MutedBrush}" />
-              <TextBlock Text="Chapters" FontFamily="{DynamicResource SerifFont}" FontSize="20"
+              <TextBlock Text="{loc:Tr reader.contents}" Classes="eyebrow" Foreground="{Binding MutedBrush}" />
+              <TextBlock Text="{loc:Tr reader.contentsTitle}" FontFamily="{DynamicResource SerifFont}" FontSize="20"
                          Foreground="{Binding TextBrush}" />
             </StackPanel>
-            <Button Grid.Column="1" Classes="icon" Command="{Binding ClosePanelsCommand}" ToolTip.Tip="Close">
+            <Button Grid.Column="1" Classes="icon" Command="{Binding ClosePanelsCommand}" ToolTip.Tip="{loc:Tr common.close}">
               <PathIcon Data="{StaticResource IconClose}" Width="14" Height="14" />
             </Button>
           </Grid>
@@ -137,18 +138,18 @@
         <StackPanel Margin="20,18">
           <Grid ColumnDefinitions="*,Auto">
             <StackPanel Spacing="2">
-              <TextBlock Text="FIND IN BOOK" Classes="eyebrow" Foreground="{Binding MutedBrush}" />
-              <TextBlock Text="Search pages" FontFamily="{DynamicResource SerifFont}" FontSize="20"
+              <TextBlock Text="{loc:Tr reader.find}" Classes="eyebrow" Foreground="{Binding MutedBrush}" />
+              <TextBlock Text="{loc:Tr reader.findTitle}" FontFamily="{DynamicResource SerifFont}" FontSize="20"
                          Foreground="{Binding TextBrush}" />
             </StackPanel>
-            <Button Grid.Column="1" Classes="icon" Command="{Binding ClosePanelsCommand}" ToolTip.Tip="Close">
+            <Button Grid.Column="1" Classes="icon" Command="{Binding ClosePanelsCommand}" ToolTip.Tip="{loc:Tr common.close}">
               <PathIcon Data="{StaticResource IconClose}" Width="14" Height="14" />
             </Button>
           </Grid>
           <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="0,14,0,6">
-            <TextBox x:Name="SearchBox" Text="{Binding SearchQuery, Mode=TwoWay}" Watermark="Search this book…"
+            <TextBox x:Name="SearchBox" Text="{Binding SearchQuery, Mode=TwoWay}" Watermark="{loc:Tr reader.searchPlaceholder}"
                      Background="{Binding PageBrush}" Foreground="{Binding TextBrush}" />
-            <Button Grid.Column="1" Classes="primary" Content="Go" Command="{Binding SearchInBookCommand}" />
+            <Button Grid.Column="1" Classes="primary" Content="{loc:Tr reader.go}" Command="{Binding SearchInBookCommand}" />
           </Grid>
           <TextBlock Text="{Binding SearchStatus}" Classes="caption" Foreground="{Binding MutedBrush}" Margin="0,4,0,8" />
           <ScrollViewer VerticalScrollBarVisibility="Auto">
@@ -178,16 +179,16 @@
         <StackPanel Margin="20,18">
           <Grid ColumnDefinitions="*,Auto">
             <StackPanel Spacing="2">
-              <TextBlock Text="YOUR NOTES" Classes="eyebrow" Foreground="{Binding MutedBrush}" />
-              <TextBlock Text="Margin notes" FontFamily="{DynamicResource SerifFont}" FontSize="20"
+              <TextBlock Text="{loc:Tr reader.notesEyebrow}" Classes="eyebrow" Foreground="{Binding MutedBrush}" />
+              <TextBlock Text="{loc:Tr reader.marginNotes}" FontFamily="{DynamicResource SerifFont}" FontSize="20"
                          Foreground="{Binding TextBrush}" />
             </StackPanel>
-            <Button Grid.Column="1" Classes="icon" Command="{Binding ClosePanelsCommand}" ToolTip.Tip="Close">
+            <Button Grid.Column="1" Classes="icon" Command="{Binding ClosePanelsCommand}" ToolTip.Tip="{loc:Tr common.close}">
               <PathIcon Data="{StaticResource IconClose}" Width="14" Height="14" />
             </Button>
           </Grid>
-          <Button Classes="secondary" Content="Note this page" Command="{Binding AddNoteCommand}" Margin="0,14,0,10" />
-          <TextBlock Text="No notes for this book yet." Classes="caption" Foreground="{Binding MutedBrush}"
+          <Button Classes="secondary" Content="{loc:Tr reader.addNote}" Command="{Binding AddNoteCommand}" Margin="0,14,0,10" />
+          <TextBlock Text="{loc:Tr reader.noNotes}" Classes="caption" Foreground="{Binding MutedBrush}"
                      IsVisible="{Binding !HasNotes}" />
           <ScrollViewer VerticalScrollBarVisibility="Auto">
             <ItemsControl ItemsSource="{Binding Notes}">
@@ -222,16 +223,16 @@
         <StackPanel Margin="20,18">
           <Grid ColumnDefinitions="*,Auto">
             <StackPanel Spacing="2">
-              <TextBlock Text="BOOKMARKS" Classes="eyebrow" Foreground="{Binding MutedBrush}" />
-              <TextBlock Text="Saved pages" FontFamily="{DynamicResource SerifFont}" FontSize="20"
+              <TextBlock Text="{loc:Tr reader.bookmarksEyebrow}" Classes="eyebrow" Foreground="{Binding MutedBrush}" />
+              <TextBlock Text="{loc:Tr reader.savedPages}" FontFamily="{DynamicResource SerifFont}" FontSize="20"
                          Foreground="{Binding TextBrush}" />
             </StackPanel>
-            <Button Grid.Column="1" Classes="icon" Command="{Binding ClosePanelsCommand}" ToolTip.Tip="Close">
+            <Button Grid.Column="1" Classes="icon" Command="{Binding ClosePanelsCommand}" ToolTip.Tip="{loc:Tr common.close}">
               <PathIcon Data="{StaticResource IconClose}" Width="14" Height="14" />
             </Button>
           </Grid>
-          <Button Classes="secondary" Content="Bookmark this page" Command="{Binding AddBookmarkCommand}" Margin="0,14,0,10" />
-          <TextBlock Text="No bookmarks for this book yet." Classes="caption" Foreground="{Binding MutedBrush}"
+          <Button Classes="secondary" Content="{loc:Tr reader.addBookmark}" Command="{Binding AddBookmarkCommand}" Margin="0,14,0,10" />
+          <TextBlock Text="{loc:Tr reader.noBookmarks}" Classes="caption" Foreground="{Binding MutedBrush}"
                      IsVisible="{Binding !HasBookmarks}" />
           <ScrollViewer VerticalScrollBarVisibility="Auto">
             <ItemsControl ItemsSource="{Binding Bookmarks}">
@@ -271,7 +272,7 @@
         <Button Classes="secondary" Command="{Binding PreviousPageCommand}" Padding="13,7">
           <StackPanel Orientation="Horizontal" Spacing="6">
             <PathIcon Data="{StaticResource IconArrowLeft}" Width="13" Height="13" />
-            <TextBlock Text="Previous" VerticalAlignment="Center" FontSize="12" />
+            <TextBlock Text="{loc:Tr reader.previous}" VerticalAlignment="Center" FontSize="12" />
           </StackPanel>
         </Button>
 
@@ -286,7 +287,7 @@
 
         <Button Grid.Column="2" Classes="primary" Command="{Binding NextPageCommand}" Padding="15,7">
           <StackPanel Orientation="Horizontal" Spacing="6">
-            <TextBlock Text="Next" VerticalAlignment="Center" FontSize="12" />
+            <TextBlock Text="{loc:Tr reader.next}" VerticalAlignment="Center" FontSize="12" />
             <PathIcon Data="{StaticResource IconArrowRight}" Width="13" Height="13" />
           </StackPanel>
         </Button>

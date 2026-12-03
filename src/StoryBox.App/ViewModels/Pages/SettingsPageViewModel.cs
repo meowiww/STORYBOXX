@@ -68,7 +68,7 @@ public sealed partial class SettingsPageViewModel : PageViewModel
     public ObservableCollection<BackupInfo> Backups { get; } = [];
     public ObservableCollection<MyReviewItem> MyReviews { get; } = [];
     public bool HasMyReviews => MyReviews.Count > 0;
-    public IReadOnlyList<string> ThemeOptions { get; } = ["Light", "Dark", "System"];
+    public ObservableCollection<string> ThemeOptions { get; } = ["Light", "Dark", "System"];
     public IReadOnlyList<string> ReaderThemeOptions { get; } = ["Light", "Sepia", "Night"];
     public IReadOnlyList<string> LanguageOptions { get; } = ["Русский", "English"];
 
@@ -90,7 +90,7 @@ public sealed partial class SettingsPageViewModel : PageViewModel
     [ObservableProperty] private string _cacheSizeText = string.Empty;
     [ObservableProperty] private string _backupStatus = string.Empty;
     [ObservableProperty] private bool _hasBackups;
-    [ObservableProperty] private string _lastBackupText = "No backups yet";
+    [ObservableProperty] private string _lastBackupText = string.Empty;
     [ObservableProperty] private bool _isOnline = true;
     [ObservableProperty] private string _accountName = string.Empty;
     [ObservableProperty] private string _accountEmail = string.Empty;
@@ -144,6 +144,36 @@ public sealed partial class SettingsPageViewModel : PageViewModel
         return Task.CompletedTask;
     }
 
+    protected override void OnLocaleChanged()
+    {
+        // Rebuild the theme list so its item containers re-run the label converter.
+        string theme = SelectedTheme;
+        bool wasLoading = _loading;
+        _loading = true;
+        try
+        {
+            ThemeOptions.Clear();
+            ThemeOptions.Add("Light");
+            ThemeOptions.Add("Dark");
+            ThemeOptions.Add("System");
+            SelectedTheme = theme;
+        }
+        finally
+        {
+            _loading = wasLoading;
+        }
+
+        if (_auth.CurrentAccount is { } account)
+            MemberSinceText = string.Format(
+                LocalizationService.Instance.T("settings.accountCreated"),
+                account.CreatedAt.ToLocalTime().ToString("d MMMM yyyy"));
+
+        if (SaveStatus.Length > 0)
+            SaveStatus = string.Empty;
+
+        _ = LoadBackupsAsync();
+    }
+
     private async Task LoadAsync()
     {
         IsBusy = true;
@@ -167,13 +197,18 @@ public sealed partial class SettingsPageViewModel : PageViewModel
             {
                 AccountName = account.Username;
                 AccountEmail = account.Email;
-                MemberSinceText = $"Account created {account.CreatedAt.ToLocalTime():d MMMM yyyy}";
+                MemberSinceText = string.Format(
+                    LocalizationService.Instance.T("settings.accountCreated"),
+                    account.CreatedAt.ToLocalTime().ToString("d MMMM yyyy"));
             }
 
             RefreshStorage();
             await LoadBackupsAsync();
             await LoadMyReviewsAsync();
-            SaveStatus = LocalizationService.Instance.T("settings.autoSaved");
+
+            // The static "saved automatically" hint already sits under the status line.
+            // Leaving SaveStatus empty avoids showing the same sentence twice.
+            SaveStatus = string.Empty;
         }
         catch (Exception ex)
         {
@@ -190,7 +225,7 @@ public sealed partial class SettingsPageViewModel : PageViewModel
     private void ScheduleSave()
     {
         if (_loading) return;
-        SaveStatus = "Saving…";
+        SaveStatus = LocalizationService.Instance.T("settings.saving");
         _saveTimer.Stop();
         _saveTimer.Start();
     }
@@ -276,10 +311,15 @@ public sealed partial class SettingsPageViewModel : PageViewModel
             HasBackups = Backups.Count > 0;
             LastBackupText = Backups.Count == 0
                 ? LocalizationService.Instance.T("settings.noBackups")
-                : $"Latest: {Backups[0].CreatedText} · {Backups[0].SizeText}";
+                : string.Format(
+                    LocalizationService.Instance.T("settings.latestBackup"),
+                    $"{Backups[0].CreatedText} · {Backups[0].SizeText}");
             BackupStatus = Backups.Count == 0
                 ? LocalizationService.Instance.T("settings.backupsHint")
-                : $"{Backups.Count} local backup{(Backups.Count == 1 ? string.Empty : "s")} available.";
+                : Backups.Count == 1
+                    ? LocalizationService.Instance.T("settings.backupCountOne")
+                    : string.Format(
+                        LocalizationService.Instance.T("settings.backupCount"), Backups.Count);
         }
         catch (Exception ex)
         {

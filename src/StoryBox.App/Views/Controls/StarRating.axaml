@@ -1,0 +1,26 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="StoryBox.Views.Controls.StarRating">
+  <StackPanel Orientation="Horizontal" Spacing="2">
+    <Button Classes="icon" Width="32" Height="32" Padding="0" Background="Transparent"
+            Click="OnStarClick" Tag="1" ToolTip.Tip="1">
+      <TextBlock x:Name="Star1" Text="☆" FontSize="23" />
+    </Button>
+    <Button Classes="icon" Width="32" Height="32" Padding="0" Background="Transparent"
+            Click="OnStarClick" Tag="2" ToolTip.Tip="2">
+      <TextBlock x:Name="Star2" Text="☆" FontSize="23" />
+    </Button>
+    <Button Classes="icon" Width="32" Height="32" Padding="0" Background="Transparent"
+            Click="OnStarClick" Tag="3" ToolTip.Tip="3">
+      <TextBlock x:Name="Star3" Text="☆" FontSize="23" />
+    </Button>
+    <Button Classes="icon" Width="32" Height="32" Padding="0" Background="Transparent"
+            Click="OnStarClick" Tag="4" ToolTip.Tip="4">
+      <TextBlock x:Name="Star4" Text="☆" FontSize="23" />
+    </Button>
+    <Button Classes="icon" Width="32" Height="32" Padding="0" Background="Transparent"
+            Click="OnStarClick" Tag="5" ToolTip.Tip="5">
+      <TextBlock x:Name="Star5" Text="☆" FontSize="23" />
+    </Button>
+  </StackPanel>
+</UserControl>

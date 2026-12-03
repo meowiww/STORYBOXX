@@ -1,7 +1,7 @@
 ﻿<UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:controls="using:StoryBox.Views.Controls"
-              xmlns:loc="using:StoryBox.Localization"
+             xmlns:loc="using:StoryBox.Localization"
              x:Class="StoryBox.Views.Pages.MovieDetailsPage">
   <Grid RowDefinitions="Auto,*">
     <Border Grid.Row="0" Background="{DynamicResource AppBackground}" BorderBrush="{DynamicResource DividerSoft}"
@@ -10,15 +10,13 @@
         <Button Classes="secondary" Command="{Binding BackCommand}" Padding="12,7">
           <StackPanel Orientation="Horizontal" Spacing="7">
             <PathIcon Data="{StaticResource IconArrowLeft}" Width="14" Height="14" />
-            <TextBlock Text="Back" VerticalAlignment="Center" />
+            <TextBlock Text="{loc:Tr movieDetails.back}" VerticalAlignment="Center" />
           </StackPanel>
         </Button>
-        <TextBlock Grid.Column="1" Text="FILM" Classes="eyebrow" VerticalAlignment="Center" Margin="18,0,0,0" />
+        <TextBlock Grid.Column="1" Text="{Binding HeaderKind}" Classes="eyebrow" VerticalAlignment="Center" Margin="18,0,0,0" />
         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
-          <Button Classes="secondary" Content="View source" Command="{Binding OpenSourceCommand}"
-                  IsVisible="{Binding HasSource}" />
           <Button Classes="mini" Classes.favorite="{Binding IsFavorite}" Width="36" Height="36" CornerRadius="18"
-                  Command="{Binding ToggleFavoriteCommand}" ToolTip.Tip="Toggle favourite">
+                  Command="{Binding ToggleFavoriteCommand}" ToolTip.Tip="{loc:Tr movieDetails.toggleFavourite}">
             <PathIcon Data="{StaticResource IconHeart}" Width="16" Height="16" />
           </Button>
         </StackPanel>
@@ -54,9 +52,9 @@
             </Border>
 
             <StackPanel Spacing="6">
-              <TextBlock Text="{Binding Movie.Title}" Classes="display" TextWrapping="Wrap" MaxWidth="860" />
+              <TextBlock Text="{Binding Movie.Title}" Classes="detail-title" TextWrapping="Wrap" MaxWidth="860" />
               <TextBlock Text="{Binding DirectorLine}" FontFamily="{DynamicResource SerifFont}" FontSize="18"
-                         Foreground="{DynamicResource TextSecondary}" />
+                         Foreground="{DynamicResource TextSecondary}" IsVisible="{Binding HasDirectorLine}" />
             </StackPanel>
 
             <WrapPanel>
@@ -104,7 +102,7 @@
             <Border IsVisible="{Binding HasProgress}" Background="{DynamicResource Surface}" CornerRadius="10" Padding="14">
               <StackPanel Spacing="7">
                 <Grid ColumnDefinitions="*,Auto">
-                  <TextBlock Text="Your progress" FontSize="12" FontWeight="SemiBold" />
+                  <TextBlock Text="{loc:Tr movieDetails.yourProgress}" FontSize="12" FontWeight="SemiBold" />
                   <TextBlock Grid.Column="1" Text="{Binding ProgressLine}" Classes="caption" />
                 </Grid>
                 <ProgressBar Value="{Binding ProgressPercent}" Maximum="100" />
@@ -118,14 +116,18 @@
                   <TextBlock Text="{Binding PlayLabel}" VerticalAlignment="Center" />
                 </StackPanel>
               </Button>
-              <Button Classes="secondary" Content="Attach video" Command="{Binding AttachVideoCommand}" />
-              <Button Classes="secondary" Content="Add to My Library" Command="{Binding AddToLibraryCommand}"
+              <Button Classes="secondary" Content="{loc:Tr movieDetails.addToLibrary}" Command="{Binding AddToLibraryCommand}"
                       IsVisible="{Binding !IsInLibrary}" />
-              <ComboBox ItemsSource="{Binding StatusOptions}" SelectedItem="{Binding LibraryStatus}"
-                        IsVisible="{Binding IsInLibrary}" MinWidth="170" />
+              <ComboBox ItemsSource="{Binding StatusOptions}" SelectedItem="{Binding SelectedStatusOption, Mode=TwoWay}"
+                        IsVisible="{Binding IsInLibrary}" MinWidth="170">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate>
+                    <TextBlock Text="{Binding Label}" />
+                  </DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
             </StackPanel>
             <TextBlock Text="{Binding StatusMessage}" Classes="caption" Foreground="{DynamicResource Success}" />
-            <TextBlock Text="{Binding VideoNote}" Classes="caption" TextWrapping="Wrap" MaxWidth="820" />
 
             <Border Classes="divider" />
             <TextBlock Text="{Binding Movie.Description}" IsVisible="{Binding HasDescription}"
@@ -135,10 +137,6 @@
             <Button Classes="ghost" Content="{Binding OfficialSiteLine}" IsVisible="{Binding HasOfficialSiteLine}"
                     Command="{Binding OpenOfficialSiteCommand}" ToolTip.Tip="{loc:Tr movieDetails.officialSite}"
                     Margin="0,4,0,0" HorizontalAlignment="Left" />
-            <Border Background="{DynamicResource WarningSoft}" CornerRadius="8" Padding="12">
-              <TextBlock Text="{Binding LicensingNote}" FontSize="11.5" TextWrapping="Wrap"
-                         Foreground="{DynamicResource Warning}" />
-            </Border>
           </StackPanel>
         </Grid>
 
@@ -147,12 +145,12 @@
             <StackPanel Spacing="14">
               <Grid ColumnDefinitions="*,Auto">
                 <StackPanel Spacing="3">
-                  <TextBlock Text="BOOKMARKS" Classes="eyebrow" />
-                  <TextBlock Text="Saved moments" Classes="section-title" FontSize="20" />
+                  <TextBlock Text="{loc:Tr movieDetails.bookmarks}" Classes="eyebrow" />
+                  <TextBlock Text="{loc:Tr movieDetails.bookmarksTitle}" Classes="section-title" FontSize="20" />
                 </StackPanel>
-                <Button Grid.Column="1" Classes="secondary" Content="Add bookmark" Command="{Binding AddBookmarkCommand}" />
+                <Button Grid.Column="1" Classes="secondary" Content="{loc:Tr movieDetails.addBookmark}" Command="{Binding AddBookmarkCommand}" />
               </Grid>
-              <TextBlock Text="No bookmarks yet. Mark a moment while watching to return to it."
+              <TextBlock Text="{loc:Tr movieDetails.emptyBookmarks}"
                          Classes="caption" TextWrapping="Wrap" IsVisible="{Binding !HasBookmarks}" />
               <ItemsControl ItemsSource="{Binding Bookmarks}">
                 <ItemsControl.ItemTemplate>
@@ -166,12 +164,12 @@
                             <TextBlock Text="{Binding DateText}" Classes="caption" />
                           </StackPanel>
                         </StackPanel>
-                        <Button Grid.Column="1" Classes="ghost" Content="Play"
+                        <Button Grid.Column="1" Classes="ghost" Content="{loc:Tr movieDetails.play}"
                                 Command="{Binding $parent[ItemsControl].DataContext.OpenBookmarkCommand}"
                                 CommandParameter="{Binding}" />
                         <Button Grid.Column="2" Classes="icon" Width="30" Height="30" CornerRadius="15"
                                 Command="{Binding $parent[ItemsControl].DataContext.DeleteBookmarkCommand}"
-                                CommandParameter="{Binding}" ToolTip.Tip="Delete bookmark">
+                                CommandParameter="{Binding}" ToolTip.Tip="{loc:Tr movieDetails.deleteBookmark}">
                           <PathIcon Data="{StaticResource IconTrash}" Width="14" Height="14" />
                         </Button>
                       </Grid>
@@ -185,25 +183,18 @@
           <Border Grid.Column="1" Classes="card" Padding="24">
             <StackPanel Spacing="14">
               <StackPanel Spacing="3">
-                <TextBlock Text="YOUR REVIEW" Classes="eyebrow" />
-                <TextBlock Text="A private note for the shelf" Classes="section-title" FontSize="20" />
+                <TextBlock Text="{loc:Tr movieDetails.yourReview}" Classes="eyebrow" />
+                <TextBlock Text="{loc:Tr movieDetails.reviewTitle}" Classes="section-title" FontSize="20" />
               </StackPanel>
-              <TextBlock Text="Ratings and reviews are yours alone and remain on this device."
+              <TextBlock Text="{loc:Tr movieDetails.reviewPrivacy}"
                          Classes="caption" TextWrapping="Wrap" />
-              <StackPanel Orientation="Horizontal" Spacing="3">
-                <Button Classes="icon" Content="★" Command="{Binding SetRatingCommand}" CommandParameter="1" FontSize="21" Foreground="{DynamicResource StarBrush}" />
-                <Button Classes="icon" Content="★" Command="{Binding SetRatingCommand}" CommandParameter="2" FontSize="21" Foreground="{DynamicResource StarBrush}" />
-                <Button Classes="icon" Content="★" Command="{Binding SetRatingCommand}" CommandParameter="3" FontSize="21" Foreground="{DynamicResource StarBrush}" />
-                <Button Classes="icon" Content="★" Command="{Binding SetRatingCommand}" CommandParameter="4" FontSize="21" Foreground="{DynamicResource StarBrush}" />
-                <Button Classes="icon" Content="★" Command="{Binding SetRatingCommand}" CommandParameter="5" FontSize="21" Foreground="{DynamicResource StarBrush}" />
-                <TextBlock Text="{Binding ReviewStars}" Classes="stars" FontSize="16" VerticalAlignment="Center" Margin="8,0,0,0" />
-              </StackPanel>
-              <TextBox Text="{Binding ReviewText, Mode=TwoWay}" Watermark="What did this film leave with you?"
+              <controls:StarRating Rating="{Binding ReviewRating, Mode=TwoWay}" />
+              <TextBox Text="{Binding ReviewText, Mode=TwoWay}" Watermark="{loc:Tr movieDetails.reviewPrompt}"
                        AcceptsReturn="True" TextWrapping="Wrap" MinHeight="100" MaxLength="2000"
                        VerticalContentAlignment="Top" />
               <StackPanel Orientation="Horizontal" Spacing="10">
-                <Button Classes="primary" Content="Save review" Command="{Binding SaveReviewCommand}" />
-                <Button Classes="ghost" Content="Delete review" Command="{Binding DeleteReviewCommand}"
+                <Button Classes="primary" Content="{loc:Tr movieDetails.saveReview}" Command="{Binding SaveReviewCommand}" />
+                <Button Classes="ghost" Content="{loc:Tr movieDetails.deleteReview}" Command="{Binding DeleteReviewCommand}"
                         IsVisible="{Binding HasReview}" />
               </StackPanel>
             </StackPanel>
@@ -212,10 +203,11 @@
 
         <StackPanel Spacing="14" IsVisible="{Binding HasRelated}">
           <StackPanel Spacing="3">
-            <TextBlock Text="MORE LIKE THIS" Classes="eyebrow" />
-            <TextBlock Text="From the same shelf" Classes="section-title" />
+            <TextBlock Text="{loc:Tr movieDetails.moreLike}" Classes="eyebrow" />
+            <TextBlock Text="{loc:Tr movieDetails.moreLikeTitle}" Classes="section-title" />
           </StackPanel>
-          <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+          <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
+                        Margin="0,0,0,6">
             <ItemsControl ItemsSource="{Binding Related}">
               <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="20" /></ItemsPanelTemplate>
@@ -275,6 +267,3 @@
     <ProgressBar Grid.Row="1" IsIndeterminate="True" IsVisible="{Binding IsBusy}" Height="2" VerticalAlignment="Top" />
   </Grid>
 </UserControl>
-
-
-

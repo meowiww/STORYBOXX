@@ -45,7 +45,7 @@ public sealed partial class ProfilePageViewModel : PageViewModel
         _toast = toast;
     }
 
-    public override string Title => "Profile";
+    public override string Title => LocalizationService.Instance.T("profile.page");
 
     public ObservableCollection<string> FavoriteGenres { get; } = [];
     public ObservableCollection<HistoryRowViewModel> Activity { get; } = [];
@@ -72,7 +72,42 @@ public sealed partial class ProfilePageViewModel : PageViewModel
     {
         if (value is null) return;
         Initial = value.Name.Length > 0 ? value.Name[..1].ToUpperInvariant() : "R";
-        MemberSince = $"Member since {value.CreatedAt.ToLocalTime():MMMM yyyy}";
+        RefreshMemberSince();
+    }
+
+    partial void OnStatisticsChanged(ProfileStatistics? value)
+    {
+        OnPropertyChanged(nameof(BooksKeptText));
+        OnPropertyChanged(nameof(FilmsKeptText));
+    }
+
+    partial void OnFavoriteCountChanged(int value) => OnPropertyChanged(nameof(FavouritesText));
+
+    public string BooksKeptText => string.Format(
+        LocalizationService.Instance.T("profile.booksKept"), Statistics?.LibraryBooks ?? 0);
+    public string FilmsKeptText => string.Format(
+        LocalizationService.Instance.T("profile.filmsKept"), Statistics?.LibraryMovies ?? 0);
+    public string FavouritesText => string.Format(
+        LocalizationService.Instance.T("profile.favourites"), FavoriteCount);
+
+    private void RefreshMemberSince()
+    {
+        if (Profile is not null)
+            MemberSince = string.Format(
+                LocalizationService.Instance.T("profile.memberSince"),
+                Profile.CreatedAt.ToLocalTime().ToString("MMMM yyyy"));
+        if (_auth.CurrentAccount is { } account)
+            AccountCreated = string.Format(
+                LocalizationService.Instance.T("profile.accountCreated"),
+                account.CreatedAt.ToLocalTime().ToString("d MMMM yyyy"));
+    }
+
+    protected override void OnLocaleChanged()
+    {
+        RefreshMemberSince();
+        OnPropertyChanged(nameof(BooksKeptText));
+        OnPropertyChanged(nameof(FilmsKeptText));
+        OnPropertyChanged(nameof(FavouritesText));
     }
 
     public override async Task OnNavigatedToAsync() => await LoadAsync();
@@ -88,11 +123,11 @@ public sealed partial class ProfilePageViewModel : PageViewModel
             if (account is not null)
             {
                 AccountEmail = account.Email;
-                AccountCreated = $"Member since {account.CreatedAt.ToLocalTime():d MMMM yyyy}";
             }
 
             var profile = await _profileService.LoadAsync();
             Profile = profile;
+            RefreshMemberSince();
             Avatar = _images.Load(profile.AvatarPath);
 
             Statistics = await _profileRepo.GetStatisticsAsync();
@@ -116,7 +151,7 @@ public sealed partial class ProfilePageViewModel : PageViewModel
         catch (Exception ex)
         {
             Logger.Log($"Profile load failed: {ex}");
-            ErrorMessage = "Your profile could not be loaded. Reopen this section to try again.";
+            ErrorMessage = LocalizationService.Instance.T("profile.loadFailed");
         }
         finally
         {
@@ -128,9 +163,12 @@ public sealed partial class ProfilePageViewModel : PageViewModel
     private async Task EditNameAsync()
     {
         if (Profile is null) return;
-        string? name = await _dialogs.PromptAsync("Edit profile name",
-            "Choose the name STORYBOX greets you with. Up to 60 characters.",
-            initial: Profile.Name, watermark: "Your name", maxLength: 60);
+        string? name = await _dialogs.PromptAsync(
+            LocalizationService.Instance.T("profile.editNameTitle"),
+            LocalizationService.Instance.T("profile.editNameBody"),
+            initial: Profile.Name,
+            watermark: LocalizationService.Instance.T("profile.nameWatermark"),
+            maxLength: 60);
         if (string.IsNullOrWhiteSpace(name)) return;
 
         try
@@ -164,7 +202,7 @@ public sealed partial class ProfilePageViewModel : PageViewModel
             string? stored = await _profileService.SaveAvatarAsync(path);
             if (stored is null)
             {
-                _toast.Show("Choose a PNG, JPG, WebP or BMP image smaller than 8 MB.", ToastKind.Error);
+                _toast.Show(LocalizationService.Instance.T("profile.imageInvalid"), ToastKind.Error);
                 return;
             }
             _images.ClearCache();
@@ -186,7 +224,10 @@ public sealed partial class ProfilePageViewModel : PageViewModel
     private async Task RemoveAvatarAsync()
     {
         if (!HasAvatar) return;
-        if (!await _dialogs.ConfirmAsync("Remove picture", "Remove your profile picture?", "Remove", danger: true)) return;
+        if (!await _dialogs.ConfirmAsync(
+                LocalizationService.Instance.T("profile.removeAvatarTitle"),
+                LocalizationService.Instance.T("profile.removeAvatarBody"),
+                LocalizationService.Instance.T("common.remove"), danger: true)) return;
         try
         {
             await _profileService.RemoveAvatarAsync();
@@ -203,7 +244,10 @@ public sealed partial class ProfilePageViewModel : PageViewModel
     [RelayCommand]
     private async Task SignOutAsync()
     {
-        if (!await _dialogs.ConfirmAsync("Sign out", "Sign out of this local account? Your data stays on this computer.", "Sign out"))
+        if (!await _dialogs.ConfirmAsync(
+                LocalizationService.Instance.T("profile.signOutTitle"),
+                LocalizationService.Instance.T("profile.signOutBody"),
+                LocalizationService.Instance.T("profile.signOut")))
             return;
         try
         {
@@ -224,7 +268,7 @@ public sealed partial class ProfilePageViewModel : PageViewModel
     private async Task ChangePasswordCommand()
     {
         if (await _dialogs.ChangePasswordAsync())
-            _toast.Show("Password changed.", ToastKind.Success);
+            _toast.Show(LocalizationService.Instance.T("profile.passwordChanged"), ToastKind.Success);
     }
 
     [RelayCommand]

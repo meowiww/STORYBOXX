@@ -33,7 +33,9 @@ public sealed class PageFactory(IServiceProvider services) : IPageFactory
         ActivatorUtilities.CreateInstance<ReaderPageViewModel>(services, [bookId, startPage!]);
 
     public PageViewModel CreatePlayer(int movieId, double? startSeconds) =>
-        ActivatorUtilities.CreateInstance<PlayerPageViewModel>(services, [movieId, startSeconds!]);
+        // ActivatorUtilities cannot match a null argument to a nullable value-type parameter,
+        // so 0 is passed instead and the view model treats it as "no explicit start".
+        ActivatorUtilities.CreateInstance<PlayerPageViewModel>(services, movieId, startSeconds ?? 0d);
 
     public PageViewModel CreateSearch(string? query) =>
         ActivatorUtilities.CreateInstance<SearchPageViewModel>(services, [query!]);

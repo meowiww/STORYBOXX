@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using LibVLCSharp.Shared;
 using StoryBox.Data;
+using StoryBox.Localization;
 using StoryBox.Models;
 using StoryBox.Repositories;
 using StoryBox.Services;
@@ -30,6 +31,7 @@ public sealed partial class PlayerPageViewModel : PageViewModel, IDisposable
     private Media? _media;
     private bool _updating;
     private bool _disposed;
+    private bool _hasEnded;
     private double _savedPosition;
     private DateTime _lastSaveUtc = DateTime.MinValue;
 
@@ -46,7 +48,7 @@ public sealed partial class PlayerPageViewModel : PageViewModel, IDisposable
         IAppLogger logger) : base(logger)
     {
         _movieId = movieId;
-        _startSeconds = startSeconds;
+        _startSeconds = startSeconds is > 0 ? startSeconds : null;
         _movies = movies;
         _progress = progress;
         _bookmarks = bookmarks;
@@ -59,7 +61,7 @@ public sealed partial class PlayerPageViewModel : PageViewModel, IDisposable
         _timer.Tick += (_, _) => Tick();
     }
 
-    public override string Title => Movie?.Title ?? "Video Player";
+    public override string Title => Movie?.Title ?? LocalizationService.Instance.T("player.videoPlayer");
 
     [ObservableProperty] private Movie? _movie;
     [ObservableProperty] private MediaPlayer? _mediaPlayer;
@@ -79,10 +81,18 @@ public sealed partial class PlayerPageViewModel : PageViewModel, IDisposable
     [ObservableProperty] private string _videoNote = string.Empty;
 
     public bool HasVideo => !string.IsNullOrWhiteSpace(Movie?.VideoPath);
+    public bool ShowVideoSurface => !HasPlaybackError;
+    public bool ShowOpeningPlaceholder => !IsReady && !HasPlaybackError;
     public string PlayPauseIcon => IsPlaying ? "Pause" : "Play";
     public bool HasBookmarkFeedback => !string.IsNullOrWhiteSpace(BookmarkFeedback);
 
     partial void OnIsPlayingChanged(bool value) => OnPropertyChanged(nameof(PlayPauseIcon));
+    partial void OnIsReadyChanged(bool value) => OnPropertyChanged(nameof(ShowOpeningPlaceholder));
+    partial void OnHasPlaybackErrorChanged(bool value)
+    {
+        OnPropertyChanged(nameof(ShowOpeningPlaceholder));
+        OnPropertyChanged(nameof(ShowVideoSurface));
+    }
 
     partial void OnBookmarkFeedbackChanged(string value) => OnPropertyChanged(nameof(HasBookmarkFeedback));
 
@@ -118,27 +128,35 @@ public sealed partial class PlayerPageViewModel : PageViewModel, IDisposable
             Movie = await _movies.GetByIdAsync(_movieId);
             if (Movie is null)
             {
-                SetPlaybackError("This film is no longer in the catalogue.");
+                SetPlaybackError(LocalizationService.Instance.T("player.filmNotFound"));
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(Movie.VideoPath))
+            {
+                SetPlaybackError(LocalizationService.Instance.T("player.noVideoAttached"));
                 return;
             }
 
             string? path = _paths.ResolveReadableFile(Movie.VideoPath);
             if (path is null)
             {
-                SetPlaybackError("The video file is missing. Attach a local video file from the film details page.");
+                SetPlaybackError(LocalizationService.Instance.T("player.videoMissing"));
                 return;
             }
 
             string extension = Path.GetExtension(path).ToLowerInvariant();
             if (extension is not (".mp4" or ".mkv" or ".webm" or ".avi" or ".mov" or ".m4v" or ".ogv" or ".wmv" or ".flv"))
             {
-                SetPlaybackError("This video format is not supported by the player.");
+                SetPlaybackError(LocalizationService.Instance.T("player.unsupportedFormat"));
                 return;
             }
 
             var saved = await _progress.GetWatchingAsync(Movie.Id);
             double startAt = _startSeconds ?? (_settings.Current.AutoResume ? saved?.PositionSeconds ?? 0 : 0);
-            VideoNote = Movie.VideoNote ?? "Local playback";
+            // A finished film should start from the beginning, not at its final second.
+            if (saved is not null && saved.ProgressPercent >= 99) startAt = 0;
+            VideoNote = Movie.VideoNote ?? LocalizationService.Instance.T("player.localPlayback");
 
             try
             {
@@ -151,15 +169,17 @@ public sealed partial class PlayerPageViewModel : PageViewModel, IDisposable
                 MediaPlayer = new MediaPlayer(_libVlc) { Volume = Volume, EnableHardwareDecoding = true };
                 MediaPlayer.EncounteredError += (_, _) =>
                     Dispatcher.UIThread.Post(() => SetPlaybackError(
-                        "This video could not be played. The file may be damaged, unsupported or missing."));
+                        LocalizationService.Instance.T("player.playbackError")));
                 MediaPlayer.EndReached += (_, _) => Dispatcher.UIThread.Post(async () =>
                 {
                     IsPlaying = false;
                     IsBuffering = false;
+                    _hasEnded = true;
                     await SaveProgressAsync(force: true, finished: true);
                 });
                 MediaPlayer.Playing += (_, _) => Dispatcher.UIThread.Post(() =>
                 {
+                    _hasEnded = false;
                     IsPlaying = true;
                     IsBuffering = false;
                     IsReady = true;
@@ -172,7 +192,7 @@ public sealed partial class PlayerPageViewModel : PageViewModel, IDisposable
                 bool started = MediaPlayer.Play(_media);
                 if (!started)
                 {
-                    SetPlaybackError("The player could not start this file.");
+                    SetPlaybackError(LocalizationService.Instance.T("player.couldNotStart"));
                     return;
                 }
 
@@ -188,13 +208,13 @@ public sealed partial class PlayerPageViewModel : PageViewModel, IDisposable
             catch (Exception ex)
             {
                 Logger.Log($"LibVLC initialization failed: {ex}");
-                SetPlaybackError("The video engine could not start. Reinstall STORYBOX so its native video files are present.");
+                SetPlaybackError(LocalizationService.Instance.T("player.engineFailed"));
             }
         }
         catch (Exception ex)
         {
             Logger.Log($"Player load failed: {ex}");
-            SetPlaybackError("The player could not open this film.");
+            SetPlaybackError(LocalizationService.Instance.T("player.loadFailed"));
         }
         finally
         {
@@ -257,6 +277,9 @@ public sealed partial class PlayerPageViewModel : PageViewModel, IDisposable
     private async Task SaveProgressAsync(bool force = false, bool finished = false)
     {
         if (Movie is null || MediaPlayer is null) return;
+        // After EndReached the saved position is already 100%. Do not overwrite it with the
+        // player's reset position when the user leaves the page.
+        if (_hasEnded && !finished) return;
         try
         {
             double position = Math.Max(0, MediaPlayer.Time / 1000.0);
@@ -276,22 +299,29 @@ public sealed partial class PlayerPageViewModel : PageViewModel, IDisposable
 
     private void StopPlayback()
     {
+        // Detach the VideoView from the player before disposing anything. Clearing the bound
+        // property makes LibVLCSharp.Avalonia call Detach() and reset the native HWND; doing that
+        // after Dispose would touch a released native player and crash the process.
+        var player = MediaPlayer;
+        MediaPlayer = null;
         try
         {
-            if (MediaPlayer is not null)
+            if (player is not null)
             {
-                MediaPlayer.Stop();
-                MediaPlayer.Dispose();
-                MediaPlayer = null;
+                player.Stop();
+                player.Dispose();
             }
-            _media?.Dispose();
-            _media = null;
-            _libVlc?.Dispose();
-            _libVlc = null;
         }
         catch (Exception ex)
         {
             Logger.Log($"Player shutdown failed: {ex.Message}");
+        }
+        finally
+        {
+            _media?.Dispose();
+            _media = null;
+            _libVlc?.Dispose();
+            _libVlc = null;
         }
     }
 
@@ -310,6 +340,13 @@ public sealed partial class PlayerPageViewModel : PageViewModel, IDisposable
         if (MediaPlayer is null) return;
         try
         {
+            if (_hasEnded || MediaPlayer.State == VLCState.Ended)
+            {
+                _hasEnded = false;
+                MediaPlayer.Time = 0;
+                MediaPlayer.Play();
+                return;
+            }
             if (MediaPlayer.IsPlaying) MediaPlayer.Pause();
             else MediaPlayer.Play();
         }
@@ -362,15 +399,15 @@ public sealed partial class PlayerPageViewModel : PageViewModel, IDisposable
         double position = Math.Max(0, SeekSeconds);
         try
         {
-            string title = position > 0 ? FormatTime(position) : "Start";
+            string title = position > 0 ? FormatTime(position) : LocalizationService.Instance.T("movieDetails.bookmarkStart");
             await _bookmarks.CreateAsync(ContentType.Movie, Movie.Id, position, title);
-            BookmarkFeedback = $"Bookmark saved at {title}.";
-            _toast.Show("Bookmark saved.", ToastKind.Success);
+            BookmarkFeedback = string.Format(LocalizationService.Instance.T("player.bookmarkSavedAt"), title);
+            _toast.Show(LocalizationService.Instance.T("player.bookmarkSaved"), ToastKind.Success);
         }
         catch (Exception ex)
         {
             Logger.Log($"Player bookmark failed: {ex}");
-            _toast.Show("The bookmark could not be saved.", ToastKind.Error);
+            _toast.Show(LocalizationService.Instance.T("player.bookmarkFailed"), ToastKind.Error);
         }
     }
 

@@ -53,6 +53,7 @@ public sealed partial class MoviesPageViewModel : PageViewModel, IContextSearchP
 
         Languages.Add(LocalizationService.Instance.T("movies.anyLanguage"));
         _selectedLanguage = LocalizationService.Instance.T("movies.anyLanguage");
+        RebuildRatingOptions();
         _debounce.Tick += async (_, _) =>
         {
             _debounce.Stop();
@@ -64,12 +65,49 @@ public sealed partial class MoviesPageViewModel : PageViewModel, IContextSearchP
 
     protected override void OnLocaleChanged()
     {
-        SelectedLanguage = LocalizationService.Instance.T("movies.anyLanguage");
-        SelectedRating = LocalizationService.Instance.T("movies.anyRating");
-        Languages.Clear();
-        Languages.Add(LocalizationService.Instance.T("movies.anyLanguage"));
-        foreach (string genre in GenreCatalog.Movies)
-            Genres.Add(new GenreOptionViewModel(genre, ScheduleReload));
+        var selectedGenres = Genres.Where(g => g.IsSelected)
+            .Select(g => g.Name)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var realLanguages = Languages.Skip(1).ToList();
+        string anyLanguage = LocalizationService.Instance.T("movies.anyLanguage");
+
+        _suppressReload = true;
+        try
+        {
+            // Rebuild instead of appending, so switching language never duplicates genres.
+            Genres.Clear();
+            foreach (string genre in GenreCatalog.Movies)
+                Genres.Add(new GenreOptionViewModel(genre, ScheduleReload)
+                {
+                    IsSelected = selectedGenres.Contains(genre)
+                });
+
+            RebuildRatingOptions();
+
+            Languages.Clear();
+            Languages.Add(anyLanguage);
+            foreach (var language in realLanguages) Languages.Add(language);
+            SelectedLanguage = anyLanguage;
+        }
+        finally
+        {
+            _suppressReload = false;
+        }
+
+        // The sort items are stable values shown through a converter; re-render their labels.
+        OnPropertyChanged(nameof(SortOptions));
+    }
+
+    private void RebuildRatingOptions()
+    {
+        string current = SelectedRating;
+        string any = LocalizationService.Instance.T("movies.anyRating");
+        RatingOptions.Clear();
+        RatingOptions.Add(any);
+        RatingOptions.Add("3.0+");
+        RatingOptions.Add("4.0+");
+        RatingOptions.Add("4.5+");
+        SelectedRating = RatingOptions.Contains(current) ? current : any;
     }
 
     public ObservableCollection<MovieCardViewModel> Cards { get; } = [];
@@ -77,7 +115,7 @@ public sealed partial class MoviesPageViewModel : PageViewModel, IContextSearchP
     public ObservableCollection<string> Languages { get; } = [];
     public ObservableCollection<OnlineMovieItemViewModel> OnlineResults { get; } = [];
     public IReadOnlyList<string> SortOptions => MovieSort.All;
-    public IReadOnlyList<string> RatingOptions { get; } = [LocalizationService.Instance.T("movies.anyRating"), "3.0+", "4.0+", "4.5+"];
+    public ObservableCollection<string> RatingOptions { get; } = [];
 
     public string TmdbKeyConnectedText => string.Format(LocalizationService.Instance.T("movies.keyConnected"), TmdbKeyHint);
 

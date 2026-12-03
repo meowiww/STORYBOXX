@@ -120,14 +120,20 @@ public sealed class BookImportService(
         string description = (epub.Description ?? string.Empty).Trim();
         if (description.Length > 6000) description = description[..6000];
 
+        var metadata = epub.Schema?.Package?.Metadata;
+        var (genre, genres) = DeriveGenres(metadata?.Subjects?.Select(s => s.Subject));
+        string language = MapLanguage(metadata?.Languages?.FirstOrDefault()?.Language);
+        int? publicationYear = ParseYear(metadata?.Dates?.FirstOrDefault()?.Date);
+
         var book = new Book
         {
             Title = (epub.Title ?? string.Empty).Trim(),
             Author = (epub.Author ?? string.Empty).Trim(),
             Description = description,
-            Genre = "General",
-            Genres = string.Empty,
-            Language = "Unknown",
+            Genre = genre,
+            Genres = genres,
+            Language = language,
+            PublicationYear = publicationYear,
             PageCount = null,
             Rating = 0,
             Popularity = 0,
@@ -198,6 +204,62 @@ public sealed class BookImportService(
             Popularity = 0,
             IsDemo = false
         };
+    }
+
+    private static readonly (string Keyword, string Genre)[] GenreHints =
+    [
+        ("science fiction", "Science Fiction"),
+        ("fantasy", "Fantasy"),
+        ("detective", "Detective"),
+        ("mystery", "Mystery"),
+        ("romance", "Romance"),
+        ("love stories", "Romance"),
+        ("drama", "Drama"),
+        ("adventure", "Adventure"),
+        ("sea stories", "Adventure"),
+        ("history", "History"),
+        ("biography", "Biography"),
+        ("classic", "Classics"),
+        ("fiction", "Fiction")
+    ];
+
+    private static (string Genre, string Genres) DeriveGenres(IEnumerable<string?>? subjects)
+    {
+        var found = new List<string>();
+        foreach (string subject in subjects?.Where(s => !string.IsNullOrWhiteSpace(s)).Select(s => s!.ToLowerInvariant()) ?? [])
+        {
+            foreach (var (keyword, genre) in GenreHints)
+            {
+                if (subject.Contains(keyword, StringComparison.Ordinal) &&
+                    !found.Contains(genre, StringComparer.OrdinalIgnoreCase))
+                {
+                    found.Add(genre);
+                }
+            }
+        }
+
+        if (found.Count == 0) return (string.Empty, string.Empty);
+        return (found[0], GenreCatalog.Join(found.Take(4)));
+    }
+
+    private static string MapLanguage(string? code)
+    {
+        string normalized = (code ?? string.Empty).Trim().ToLowerInvariant();
+        if (normalized.Length == 0) return "Unknown";
+        if (normalized.StartsWith("en", StringComparison.Ordinal)) return "English";
+        if (normalized.StartsWith("ru", StringComparison.Ordinal)) return "Russian";
+        if (normalized.StartsWith("fr", StringComparison.Ordinal)) return "French";
+        if (normalized.StartsWith("de", StringComparison.Ordinal)) return "German";
+        if (normalized.StartsWith("es", StringComparison.Ordinal)) return "Spanish";
+        if (normalized.StartsWith("it", StringComparison.Ordinal)) return "Italian";
+        return code!.Trim();
+    }
+
+    private static int? ParseYear(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value)) return null;
+        var match = Regex.Match(value, @"\b(1[0-9]{3}|20[0-9]{2})\b");
+        return match.Success && int.TryParse(match.Value, out int year) ? year : null;
     }
 
     private string CopyIntoLibrary(string source, string extension, string title)

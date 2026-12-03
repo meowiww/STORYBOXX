@@ -7,11 +7,7 @@
       <StackPanel Margin="40,26,40,54" Spacing="24" MaxWidth="1400" HorizontalAlignment="Stretch">
 
         <Grid ColumnDefinitions="*,Auto">
-          <StackPanel Spacing="6">
-            <TextBlock Text="{loc:Tr profile.eyebrow}" Classes="eyebrow" />
-            <TextBlock Text="{loc:Tr profile.page}" Classes="page-title" />
-            <TextBlock Text="{loc:Tr profile.subtitle}" Classes="muted" TextWrapping="Wrap" MaxWidth="720" />
-          </StackPanel>
+          <StackPanel Spacing="6" />
           <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="9" VerticalAlignment="Bottom">
             <Button Classes="secondary" Content="{loc:Tr nav.settings}" Command="{Binding OpenSettingsCommand}" />
             <Button Classes="secondary" Content="{loc:Tr profile.editName}" Command="{Binding EditNameCommand}" />
@@ -44,15 +40,15 @@
               <StackPanel Orientation="Horizontal" Spacing="16" Margin="0,4,0,0">
                 <StackPanel Orientation="Horizontal" Spacing="6">
                   <PathIcon Data="{StaticResource IconBooks}" Width="14" Height="14" Foreground="{DynamicResource Accent}" />
-                  <TextBlock Text="{Binding Statistics.LibraryBooks, StringFormat={}{0} books kept}" Classes="caption" />
+                  <TextBlock Text="{Binding BooksKeptText}" Classes="caption" />
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" Spacing="6">
                   <PathIcon Data="{StaticResource IconMovies}" Width="14" Height="14" Foreground="{DynamicResource Accent}" />
-                  <TextBlock Text="{Binding Statistics.LibraryMovies, StringFormat={}{0} films kept}" Classes="caption" />
+                  <TextBlock Text="{Binding FilmsKeptText}" Classes="caption" />
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" Spacing="6">
                   <PathIcon Data="{StaticResource IconHeart}" Width="14" Height="14" Foreground="{DynamicResource Accent}" />
-                  <TextBlock Text="{Binding FavoriteCount, StringFormat={}{0} favourites}" Classes="caption" />
+                  <TextBlock Text="{Binding FavouritesText}" Classes="caption" />
                 </StackPanel>
               </StackPanel>
             </StackPanel>
@@ -144,14 +140,6 @@
           </StackPanel>
         </Border>
 
-        <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Divider}" BorderThickness="1"
-                CornerRadius="10" Padding="16">
-          <StackPanel Orientation="Horizontal" Spacing="10">
-            <PathIcon Data="{StaticResource IconInfo}" Width="15" Height="15" Foreground="{DynamicResource TextSecondary}"
-                      VerticalAlignment="Center" />
-            <TextBlock Text="{loc:Tr profile.localNote}" Classes="caption" TextWrapping="Wrap" VerticalAlignment="Center" />
-          </StackPanel>
-        </Border>
       </StackPanel>
     </ScrollViewer>
 

@@ -126,6 +126,7 @@ public sealed partial class HistoryPageViewModel : PageViewModel, IContextSearch
     [ObservableProperty] private int _bookCount;
     [ObservableProperty] private int _movieCount;
     [ObservableProperty] private string _resultText = string.Empty;
+    [ObservableProperty] private bool _isFilterOpen;
 
     partial void OnSearchQueryChanged(string value)
     {
@@ -246,6 +247,9 @@ public sealed partial class HistoryPageViewModel : PageViewModel, IContextSearch
             _toast.Show(LocalizationService.Instance.T("history.clearFailed"), ToastKind.Error);
         }
     }
+
+    [RelayCommand]
+    private void ToggleFilters() => IsFilterOpen = !IsFilterOpen;
 
     [RelayCommand]
     private async Task ClearFiltersAsync()

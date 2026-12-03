@@ -1,15 +1,18 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:loc="using:StoryBox.Localization"
+             xmlns:conv="using:StoryBox.Converters"
              x:Class="StoryBox.Views.Pages.SettingsPage">
+  <UserControl.Resources>
+    <conv:ThemeLabelConverter x:Key="ThemeLabelConverter" />
+  </UserControl.Resources>
+
   <Grid>
     <ScrollViewer VerticalScrollBarVisibility="Auto">
       <StackPanel Margin="40,26,40,54" Spacing="22" MaxWidth="1500" HorizontalAlignment="Stretch">
 
         <Grid ColumnDefinitions="*,Auto">
           <StackPanel Spacing="6">
-            <TextBlock Text="{loc:Tr settings.eyebrow}" Classes="eyebrow" />
-            <TextBlock Text="{loc:Tr settings.page}" Classes="page-title" />
             <TextBlock Text="{loc:Tr settings.subtitle}" Classes="muted" TextWrapping="Wrap" MaxWidth="720" />
           </StackPanel>
         </Grid>
@@ -49,7 +52,13 @@
                 <TextBlock Text="{loc:Tr settings.themeHint}" Classes="caption" />
               </StackPanel>
               <ComboBox Grid.Column="1" ItemsSource="{Binding ThemeOptions}" SelectedItem="{Binding SelectedTheme, Mode=TwoWay}"
-                        HorizontalAlignment="Stretch" />
+                        HorizontalAlignment="Stretch">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate>
+                    <TextBlock Text="{Binding Converter={StaticResource ThemeLabelConverter}}" />
+                  </DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
             </Grid>
           </StackPanel>
         </Border>

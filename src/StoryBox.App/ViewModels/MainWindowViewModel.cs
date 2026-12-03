@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using Avalonia;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
@@ -90,6 +91,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, INavigationS
     private readonly DispatcherTimer _networkTimer = new() { Interval = TimeSpan.FromSeconds(20) };
     private CancellationTokenSource? _searchCts;
     private PageKey _activeSection = PageKey.Home;
+    private PageViewModel? _contextSearchPage;
 
     public MainWindowViewModel(
         IPageFactory pages,
@@ -158,7 +160,15 @@ public sealed partial class MainWindowViewModel : ObservableObject, INavigationS
             foreach (var item in NavigationItems) item.RefreshLabel();
             OnPropertyChanged(nameof(CurrentPage));
             OnPropertyChanged(string.Empty);
-            if (CurrentPage is ILocaleAware localeAware) localeAware.NotifyLocaleChanged();
+
+            // Cached sections keep their own option lists, so refresh every one of them,
+            // not just the visible page. Otherwise a tab visited earlier would keep stale labels.
+            var notified = new HashSet<ILocaleAware>();
+            foreach (var page in _sectionCache.Values)
+                if (page is ILocaleAware aware && notified.Add(aware))
+                    aware.NotifyLocaleChanged();
+            if (CurrentPage is ILocaleAware current && notified.Add(current))
+                current.NotifyLocaleChanged();
         });
 
         RefreshProfile();
@@ -185,6 +195,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, INavigationS
     [ObservableProperty] private string _searchStatus = string.Empty;
     [ObservableProperty] private double _baseFontSize = 14;
     [ObservableProperty] private double _uiScale = 1.0;
+    [ObservableProperty] private bool _isImmersive;
 
     /// <summary>Context-sensitive watermark of the shell search box (changes with the active tab).</summary>
     public string SearchPlaceholder => _activeSection switch
@@ -204,6 +215,9 @@ public sealed partial class MainWindowViewModel : ObservableObject, INavigationS
     public bool IsOffline => !IsOnline;
     public bool HasSearchText => !string.IsNullOrWhiteSpace(GlobalSearchQuery);
     public bool HasSearchPreviewItems => SearchPreviewItems.Count > 0;
+
+    /// <summary>The shared search belongs to the catalogue and personal-shelf pages only.</summary>
+    public bool IsSearchVisible => _activeSection is not (PageKey.Profile or PageKey.Settings);
 
     partial void OnProfileNameChanged(string value)
     {
@@ -388,6 +402,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, INavigationS
 
             _activeSection = key;
             OnPropertyChanged(nameof(SearchPlaceholder));
+            OnPropertyChanged(nameof(IsSearchVisible));
             _backStack.Clear();
             await ShowPageAsync(page, false);
         }
@@ -446,7 +461,9 @@ public sealed partial class MainWindowViewModel : ObservableObject, INavigationS
         }
 
         CurrentPage = page;
+        if (page is not PlayerPageViewModel) IsImmersive = false;
         UpdateActiveNavigation();
+        AttachContextSearch(page);
         if (page is IContextSearchPage contextual &&
             !string.Equals(GlobalSearchQuery, contextual.SearchQuery, StringComparison.Ordinal))
             GlobalSearchQuery = contextual.SearchQuery;
@@ -459,12 +476,34 @@ public sealed partial class MainWindowViewModel : ObservableObject, INavigationS
             item.IsActive = item.Key == _activeSection;
     }
 
+    /// <summary>
+    /// Mirrors a contextual page's own search reset back into the single shell search field,
+    /// so clearing filters never leaves stale text in the header.
+    /// </summary>
+    private void AttachContextSearch(PageViewModel? page)
+    {
+        if (_contextSearchPage is not null)
+            _contextSearchPage.PropertyChanged -= OnContextSearchPagePropertyChanged;
+        _contextSearchPage = page;
+        if (page is not null)
+            page.PropertyChanged += OnContextSearchPagePropertyChanged;
+    }
+
+    private void OnContextSearchPagePropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (sender is not IContextSearchPage contextual) return;
+        if (e.PropertyName != nameof(IContextSearchPage.SearchQuery)) return;
+        if (!string.Equals(contextual.SearchQuery, GlobalSearchQuery, StringComparison.Ordinal))
+            GlobalSearchQuery = contextual.SearchQuery;
+    }
+
     /// <summary>Drops every cached page so a different local account never sees the previous shelf.</summary>
     public void ResetForUser()
     {
         _sectionCache.Clear();
         _backStack.Clear();
         CurrentPage = null;
+        AttachContextSearch(null);
         SearchPreviewItems.Clear();
         OnPropertyChanged(nameof(HasSearchPreviewItems));
         GlobalSearchQuery = string.Empty;

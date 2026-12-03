@@ -4,6 +4,7 @@ using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using StoryBox.Data;
+using StoryBox.Localization;
 using StoryBox.Models;
 using StoryBox.Repositories;
 using StoryBox.Services;
@@ -145,7 +146,7 @@ public sealed partial class ReaderPageViewModel : PageViewModel
             Book = await _books.GetByIdAsync(_bookId);
             if (Book is null)
             {
-                ErrorMessage = "This book is no longer in the catalogue.";
+                ErrorMessage = LocalizationService.Instance.T("reader.bookNotFound");
                 return;
             }
 
@@ -182,7 +183,7 @@ public sealed partial class ReaderPageViewModel : PageViewModel
         catch (Exception ex)
         {
             Logger.Log($"Reader load failed: {ex}");
-            ErrorMessage = "The reading room could not open this book.";
+            ErrorMessage = LocalizationService.Instance.T("reader.openFailed");
         }
         finally
         {
@@ -386,16 +387,17 @@ public sealed partial class ReaderPageViewModel : PageViewModel
         if (Book is null) return;
         try
         {
-            var bookmark = await _bookmarks.CreateAsync(ContentType.Book, Book.Id, CurrentPageNumber, $"Page {CurrentPageNumber}");
+            var bookmark = await _bookmarks.CreateAsync(ContentType.Book, Book.Id, CurrentPageNumber,
+                LocalizationService.Format(LocalizationService.Instance.T("reader.pageLabel"), CurrentPageNumber));
             Bookmarks.Insert(0, new BookmarkItemViewModel(bookmark, Book.Title));
             OnPropertyChanged(nameof(HasBookmarks));
             IsBookmarksOpen = true;
-            _toast.Show("Bookmark added for this page.", ToastKind.Success);
+            _toast.Show(LocalizationService.Instance.T("reader.bookmarkAdded"), ToastKind.Success);
         }
         catch (Exception ex)
         {
             Logger.Log($"Reader bookmark failed: {ex}");
-            _toast.Show("The bookmark could not be saved.", ToastKind.Error);
+            _toast.Show(LocalizationService.Instance.T("reader.bookmarkFailed"), ToastKind.Error);
         }
     }
 
@@ -419,8 +421,10 @@ public sealed partial class ReaderPageViewModel : PageViewModel
     private async Task AddNoteAsync()
     {
         if (Book is null) return;
-        string? text = await _dialogs.PromptAsync("New note", $"Keep a thought for page {CurrentPageNumber}.",
-            watermark: "Your note…", maxLength: 4000, multiline: true);
+        string? text = await _dialogs.PromptAsync(
+            LocalizationService.Instance.T("reader.addNote"),
+            LocalizationService.Format(LocalizationService.Instance.T("reader.notePrompt"), CurrentPageNumber),
+            watermark: LocalizationService.Instance.T("reader.noteWatermark"), maxLength: 4000, multiline: true);
         if (string.IsNullOrWhiteSpace(text)) return;
 
         try
@@ -429,12 +433,12 @@ public sealed partial class ReaderPageViewModel : PageViewModel
             Notes.Insert(0, new NoteItemViewModel(note));
             OnPropertyChanged(nameof(HasNotes));
             IsNotesOpen = true;
-            _toast.Show("Note saved.", ToastKind.Success);
+            _toast.Show(LocalizationService.Instance.T("reader.noteSaved"), ToastKind.Success);
         }
         catch (Exception ex)
         {
             Logger.Log($"Reader note save failed: {ex}");
-            _toast.Show("The note could not be saved.", ToastKind.Error);
+            _toast.Show(LocalizationService.Instance.T("reader.noteFailed"), ToastKind.Error);
         }
     }
 

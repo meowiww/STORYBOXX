@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Threading;
+using StoryBox.ViewModels;
 using StoryBox.ViewModels.Pages;
 
 namespace StoryBox.Views.Pages;
@@ -44,8 +45,12 @@ public partial class PlayerPage : UserControl
         if (_topLevel is not null)
         {
             _topLevel.KeyDown -= OnTopLevelKeyDown;
-            if (_topLevel is Window window && window.WindowState == WindowState.FullScreen)
-                window.WindowState = _previousState;
+            if (_topLevel is Window window)
+            {
+                if (window.WindowState == WindowState.FullScreen)
+                    window.WindowState = _previousState == WindowState.Minimized ? WindowState.Normal : _previousState;
+                SetImmersive(window, false);
+            }
         }
         _topLevel = null;
         base.OnDetachedFromVisualTree(e);
@@ -98,11 +103,23 @@ public partial class PlayerPage : UserControl
 
         _previousState = window.WindowState;
         window.WindowState = WindowState.FullScreen;
+        SetImmersive(window, true);
     }
 
     private void ExitFullscreen()
     {
-        if (_topLevel is Window { WindowState: WindowState.FullScreen } window)
-            window.WindowState = _previousState == WindowState.Minimized ? WindowState.Normal : _previousState;
+        if (_topLevel is not Window { WindowState: WindowState.FullScreen } window) return;
+        window.WindowState = _previousState == WindowState.Minimized ? WindowState.Normal : _previousState;
+        SetImmersive(window, false);
+    }
+
+    /// <summary>
+    /// Hides the application shell (sidebar, header and search) so fullscreen fills the display
+    /// while the player keeps its own controls. Restoring the window brings the shell back.
+    /// </summary>
+    private static void SetImmersive(Window window, bool immersive)
+    {
+        if (window.DataContext is MainWindowViewModel host)
+            host.IsImmersive = immersive;
     }
 }

@@ -38,7 +38,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <AvaloniaResource Include="Assets\**" Exclude="Assets\DemoBooks\**;Assets\DemoVideo\**" />
+    <AvaloniaResource Include="Assets\**" Exclude="Assets\DemoBooks\**;Assets\DemoVideo\**;Assets\ClassicBooks\**" />
     <Content Include="Assets\DemoBooks\*.txt" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="Assets\DemoVideo\*.mp4" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

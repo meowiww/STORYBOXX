@@ -22,6 +22,14 @@
     <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
   </Style>
 
+  <Style Selector="TextBlock.detail-title">
+    <Setter Property="FontFamily" Value="{DynamicResource SerifFont}" />
+    <Setter Property="FontSize" Value="31" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="LineHeight" Value="38" />
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+  </Style>
+
   <Style Selector="TextBlock.page-title">
     <Setter Property="FontFamily" Value="{DynamicResource SerifFont}" />
     <Setter Property="FontSize" Value="30" />
@@ -252,10 +260,75 @@
     <Setter Property="Background" Value="{DynamicResource AccentHover}" />
   </Style>
 
-  <Style Selector="Button.filter-pill">
+  <!-- Shared catalogue filter surface, chips, reset and toggle -->
+  <Style Selector="Border.filter-panel">
+    <Setter Property="Background" Value="{DynamicResource FilterBg}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource FilterBgAlt}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="14" />
+    <Setter Property="Padding" Value="18" />
+  </Style>
+
+  <Style Selector="TextBlock.filter-title">
+    <Setter Property="FontFamily" Value="{DynamicResource SerifFont}" />
+    <Setter Property="FontSize" Value="16" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource FilterText}" />
+  </Style>
+
+  <Style Selector="TextBlock.filter-label">
+    <Setter Property="FontSize" Value="10" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="LetterSpacing" Value="1.4" />
+    <Setter Property="Foreground" Value="{DynamicResource FilterMuted}" />
+  </Style>
+
+  <Style Selector="Button.filter-chip">
     <Setter Property="Background" Value="Transparent" />
-    <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource Divider}" />
+    <Setter Property="Foreground" Value="{DynamicResource FilterMuted}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource FilterBgAlt}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="16" />
+    <Setter Property="Padding" Value="13,6" />
+    <Setter Property="MinHeight" Value="30" />
+    <Setter Property="FontSize" Value="12" />
+  </Style>
+  <Style Selector="Button.filter-chip:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource FilterBgAlt}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource FilterAccent}" />
+  </Style>
+  <Style Selector="Button.filter-chip:pointerover">
+    <Setter Property="Foreground" Value="{DynamicResource FilterText}" />
+  </Style>
+  <Style Selector="Button.filter-chip:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource FilterBgAlt}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource FilterAccent}" />
+  </Style>
+  <Style Selector="Button.filter-chip:pressed">
+    <Setter Property="Foreground" Value="{DynamicResource FilterText}" />
+  </Style>
+  <Style Selector="Button.filter-chip.active">
+    <Setter Property="Background" Value="{DynamicResource FilterActive}" />
+    <Setter Property="Foreground" Value="{DynamicResource FilterText}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource FilterAccent}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="Button.filter-chip.active:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource FilterActive}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource FilterAccent}" />
+  </Style>
+  <Style Selector="Button.filter-chip.active:pointerover">
+    <Setter Property="Foreground" Value="{DynamicResource FilterText}" />
+  </Style>
+  <Style Selector="Button.filter-chip:disabled">
+    <Setter Property="Opacity" Value="0.55" />
+    <Setter Property="Foreground" Value="{DynamicResource FilterMuted}" />
+  </Style>
+
+  <Style Selector="Button.filter-pill">
+    <Setter Property="Background" Value="{DynamicResource FilterBg}" />
+    <Setter Property="Foreground" Value="{DynamicResource FilterText}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource FilterBgAlt}" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="CornerRadius" Value="17" />
     <Setter Property="Padding" Value="15,6" />
@@ -263,15 +336,46 @@
     <Setter Property="FontSize" Value="12" />
   </Style>
   <Style Selector="Button.filter-pill:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="{DynamicResource SurfaceHover}" />
+    <Setter Property="Background" Value="{DynamicResource FilterBgAlt}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource FilterAccent}" />
+  </Style>
+  <Style Selector="Button.filter-pill:pointerover">
+    <Setter Property="Foreground" Value="{DynamicResource FilterText}" />
+  </Style>
+  <Style Selector="Button.filter-pill:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource FilterBgAlt}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource FilterAccent}" />
   </Style>
   <Style Selector="Button.filter-pill.active">
-    <Setter Property="Background" Value="{DynamicResource Accent}" />
-    <Setter Property="Foreground" Value="{DynamicResource AccentContrast}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
+    <Setter Property="Background" Value="{DynamicResource FilterActive}" />
+    <Setter Property="Foreground" Value="{DynamicResource FilterText}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource FilterAccent}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
   </Style>
   <Style Selector="Button.filter-pill.active:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="{DynamicResource AccentHover}" />
+    <Setter Property="Background" Value="{DynamicResource FilterActive}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource FilterAccent}" />
+  </Style>
+  <Style Selector="Button.filter-pill.active:pointerover">
+    <Setter Property="Foreground" Value="{DynamicResource FilterText}" />
+  </Style>
+
+  <Style Selector="Button.filter-reset">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource FilterAccent}" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="10,6" />
+    <Setter Property="MinHeight" Value="30" />
+    <Setter Property="FontSize" Value="12" />
+  </Style>
+  <Style Selector="Button.filter-reset:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource FilterBgAlt}" />
+  </Style>
+  <Style Selector="Button.filter-reset:pointerover">
+    <Setter Property="Foreground" Value="{DynamicResource FilterText}" />
+  </Style>
+  <Style Selector="Button.filter-reset:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource FilterBgAlt}" />
   </Style>
 
   <Style Selector="Button.nav">
@@ -353,6 +457,54 @@
     <Setter Property="Padding" Value="12,6" />
     <Setter Property="MinHeight" Value="38" />
     <Setter Property="FontSize" Value="13" />
+  </Style>
+  <Style Selector="ComboBox.filter-combo">
+    <Setter Property="Background" Value="{DynamicResource FilterBg}" />
+    <Setter Property="Foreground" Value="{DynamicResource FilterText}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource FilterBgAlt}" />
+  </Style>
+  <Style Selector="ComboBox.filter-combo /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="{DynamicResource FilterBg}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource FilterBgAlt}" />
+  </Style>
+  <Style Selector="ComboBox.filter-combo:pointerover /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="{DynamicResource FilterBgAlt}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource FilterAccent}" />
+  </Style>
+  <Style Selector="ComboBox.filter-combo:focus /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="{DynamicResource FilterBg}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource FilterAccent}" />
+  </Style>
+
+  <!-- Filter text inputs (year ranges) share the same warm palette -->
+  <Style Selector="TextBox.filter-input">
+    <Setter Property="Background" Value="{DynamicResource FilterBg}" />
+    <Setter Property="Foreground" Value="{DynamicResource FilterText}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource FilterBgAlt}" />
+  </Style>
+  <Style Selector="TextBox.filter-input /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="{DynamicResource FilterBg}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource FilterBgAlt}" />
+  </Style>
+  <Style Selector="TextBox.filter-input:focus /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="{DynamicResource FilterBg}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource FilterAccent}" />
+  </Style>
+
+  <!-- Bronze dropdown rows: never the system accent, white or black -->
+  <Style Selector="ComboBoxItem">
+    <Setter Property="Background" Value="{DynamicResource FilterBg}" />
+    <Setter Property="Foreground" Value="{DynamicResource FilterText}" />
+    <Setter Property="Padding" Value="10,7" />
+    <Setter Property="CornerRadius" Value="7" />
+  </Style>
+  <Style Selector="ComboBoxItem:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource FilterBgAlt}" />
+    <Setter Property="Foreground" Value="{DynamicResource FilterText}" />
+  </Style>
+  <Style Selector="ComboBoxItem:selected /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource FilterActive}" />
+    <Setter Property="Foreground" Value="{DynamicResource FilterText}" />
   </Style>
 
   <Style Selector="CheckBox">
@@ -523,6 +675,29 @@
   </Style>
   <Style Selector="Border.hover-lift:pointerover">
     <Setter Property="RenderTransform" Value="translateY(-2px)" />
+  </Style>
+
+  <!-- Thin coffee/bronze horizontal scrollbars used by every horizontal shelf -->
+  <Style Selector="ScrollBar:horizontal">
+    <Setter Property="Height" Value="6" />
+    <Setter Property="MinHeight" Value="6" />
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="ScrollBar:horizontal /template/ Thumb">
+    <Setter Property="Background" Value="{DynamicResource ScrollThumb}" />
+    <Setter Property="CornerRadius" Value="3" />
+    <Setter Property="MinHeight" Value="4" />
+    <Setter Property="Margin" Value="0,1" />
+  </Style>
+  <Style Selector="ScrollBar:horizontal:pointerover /template/ Thumb">
+    <Setter Property="Background" Value="{DynamicResource ScrollThumbHover}" />
+    <Setter Property="MinHeight" Value="6" />
+    <Setter Property="Margin" Value="0" />
+  </Style>
+  <Style Selector="ScrollBar:horizontal:pressed /template/ Thumb">
+    <Setter Property="Background" Value="{DynamicResource ScrollThumbHover}" />
+    <Setter Property="MinHeight" Value="6" />
+    <Setter Property="Margin" Value="0" />
   </Style>
 
   <Style Selector="ScrollViewer">

@@ -1,6 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:loc="using:StoryBox.Localization"
+        xmlns:vm="using:StoryBox.ViewModels.Pages"
         x:Class="StoryBox.Views.MainWindow"
         Title="STORYBOX"
         Width="1440" Height="880"
@@ -8,10 +9,42 @@
         WindowStartupLocation="CenterScreen"
         Background="{DynamicResource AppBackground}"
         FontFamily="{DynamicResource SansFont}">
+  <Window.Styles>
+    <!-- The shell search never draws a border, glow or highlight of its own. -->
+    <Style Selector="TextBox#GlobalSearchBox">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="TextBox#GlobalSearchBox /template/ Border#PART_BorderElement">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="BoxShadow" Value="none" />
+    </Style>
+    <Style Selector="TextBox#GlobalSearchBox:pointerover">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="TextBox#GlobalSearchBox:pointerover /template/ Border#PART_BorderElement">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="BoxShadow" Value="none" />
+    </Style>
+    <Style Selector="TextBox#GlobalSearchBox:focus">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="TextBox#GlobalSearchBox:focus /template/ Border#PART_BorderElement">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="BoxShadow" Value="none" />
+    </Style>
+  </Window.Styles>
   <Grid ColumnDefinitions="Auto,*">
     <!-- Sidebar -->
     <Border Grid.Column="0" Width="{Binding SidebarWidth}" Background="{DynamicResource Sidebar}"
-            BorderBrush="{DynamicResource SidebarDivider}" BorderThickness="0,0,1,0">
+            BorderBrush="{DynamicResource SidebarDivider}" BorderThickness="0,0,1,0"
+            IsVisible="{Binding !IsImmersive}">
       <Grid RowDefinitions="Auto,*,Auto">
         <!-- Centered wordmark -->
         <StackPanel Grid.Row="0" Margin="0,30,0,22" HorizontalAlignment="Center" Spacing="9">
@@ -106,11 +139,47 @@
 
     <!-- Main column -->
     <Grid Grid.Column="1" RowDefinitions="Auto,*">
-      <Border Grid.Row="0" Background="{DynamicResource AppBackground}">
-        <Grid ColumnDefinitions="*,Auto,Auto" Height="76" Margin="34,0,34,0">
-          <!-- Search pill -->
-          <Grid Grid.Column="0" ColumnDefinitions="*,Auto" MaxWidth="820" HorizontalAlignment="Stretch"
-                VerticalAlignment="Center" Margin="0,0,20,0">
+      <Border Grid.Row="0" Background="{DynamicResource AppBackground}" IsVisible="{Binding !IsImmersive}">
+        <Grid ColumnDefinitions="Auto,*,Auto" Height="84" Margin="38,0,38,0" ColumnSpacing="22">
+          <!-- One page title, immediately left of the global search -->
+          <ContentControl Grid.Column="0" Content="{Binding CurrentPage}" VerticalAlignment="Center">
+            <ContentControl.DataTemplates>
+              <DataTemplate DataType="vm:HomePageViewModel">
+                <TextBlock Text="{loc:Tr page.home}" Classes="page-title" FontSize="26" FontWeight="Bold" />
+              </DataTemplate>
+              <DataTemplate DataType="vm:BooksPageViewModel">
+                <TextBlock Text="{loc:Tr page.books}" Classes="page-title" FontSize="26" FontWeight="Bold" />
+              </DataTemplate>
+              <DataTemplate DataType="vm:MoviesPageViewModel">
+                <TextBlock Text="{loc:Tr page.movies}" Classes="page-title" FontSize="26" FontWeight="Bold" />
+              </DataTemplate>
+              <DataTemplate DataType="vm:SeriesPageViewModel">
+                <TextBlock Text="{loc:Tr page.series}" Classes="page-title" FontSize="26" FontWeight="Bold" />
+              </DataTemplate>
+              <DataTemplate DataType="vm:LibraryPageViewModel">
+                <TextBlock Text="{loc:Tr page.library}" Classes="page-title" FontSize="26" FontWeight="Bold" />
+              </DataTemplate>
+              <DataTemplate DataType="vm:BookmarksPageViewModel">
+                <TextBlock Text="{loc:Tr page.bookmarks}" Classes="page-title" FontSize="26" FontWeight="Bold" />
+              </DataTemplate>
+              <DataTemplate DataType="vm:HistoryPageViewModel">
+                <TextBlock Text="{loc:Tr page.history}" Classes="page-title" FontSize="26" FontWeight="Bold" />
+              </DataTemplate>
+              <DataTemplate DataType="vm:SettingsPageViewModel">
+                <TextBlock Text="{loc:Tr page.settings}" Classes="page-title" FontSize="26" FontWeight="Bold" />
+              </DataTemplate>
+              <DataTemplate DataType="vm:ProfilePageViewModel">
+                <TextBlock Text="{loc:Tr page.profile}" Classes="page-title" FontSize="26" FontWeight="Bold" />
+              </DataTemplate>
+              <DataTemplate DataType="vm:PageViewModel">
+                <Panel />
+              </DataTemplate>
+            </ContentControl.DataTemplates>
+          </ContentControl>
+
+          <!-- One fixed-size global search pill; hidden on Profile and Settings -->
+          <Grid Grid.Column="1" Width="540" HorizontalAlignment="Center" VerticalAlignment="Center"
+                IsVisible="{Binding IsSearchVisible}">
             <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Divider}"
                     BorderThickness="1" CornerRadius="23" Height="46">
               <Grid ColumnDefinitions="Auto,*,Auto">
@@ -121,85 +190,37 @@
                          BorderThickness="0" MinHeight="42" Padding="4,0" FontSize="13.5"
                          VerticalContentAlignment="Center" KeyDown="OnSearchKeyDown" />
                 <Button Grid.Column="2" Classes="icon" Width="30" Height="30" CornerRadius="15" Margin="0,0,8,0"
-                        Command="{Binding ClearSearchCommand}" IsVisible="{Binding HasSearchText}"
+                        Command="{Binding ClearSearchCommand}" IsHitTestVisible="{Binding HasSearchText}"
                         ToolTip.Tip="{loc:Tr shell.clearSearch}">
-                  <PathIcon Data="{StaticResource IconClose}" Width="13" Height="13" />
+                  <PathIcon Data="{StaticResource IconClose}" Width="13" Height="13"
+                            IsVisible="{Binding HasSearchText}" />
                 </Button>
               </Grid>
             </Border>
           </Grid>
 
-          <!-- Notifications -->
-          <Button Grid.Column="1" Classes="icon" Width="44" Height="44" CornerRadius="22"
-                  Command="{Binding ToggleNotificationsCommand}" ToolTip.Tip="{loc:Tr shell.notifications}"
-                  VerticalAlignment="Center">
-            <Panel>
-              <PathIcon Data="{StaticResource IconBell}" Width="21" Height="21" />
-              <Border Width="7" Height="7" CornerRadius="4" Background="{DynamicResource Danger}"
-                      IsVisible="{Binding IsOffline}" HorizontalAlignment="Right" VerticalAlignment="Top"
-                      Margin="0,1,3,0" />
-            </Panel>
-          </Button>
-
-          <!-- Account -->
-          <Button Grid.Column="2" Classes="ghost" Command="{Binding OpenProfileCommand}" Padding="3,2"
-                  CornerRadius="24" Margin="10,0,0,0" VerticalAlignment="Center"
-                  ToolTip.Tip="{Binding ProfileName}">
-            <StackPanel Orientation="Horizontal" Spacing="6">
-              <Panel>
-                <Border Width="38" Height="38" CornerRadius="19" ClipToBounds="True"
-                        Background="{DynamicResource AccentSoft}" IsVisible="{Binding HasAvatar}">
-                  <Image Source="{Binding AvatarImage}" Stretch="UniformToFill" />
-                </Border>
-                <Border Width="38" Height="38" CornerRadius="19" Background="{DynamicResource Accent}"
-                        IsVisible="{Binding ShowInitial}">
-                  <TextBlock Text="{Binding ProfileInitial}" Foreground="{DynamicResource AccentContrast}"
-                             FontFamily="{DynamicResource SerifFont}" FontSize="16"
-                             HorizontalAlignment="Center" VerticalAlignment="Center" />
-                </Border>
-              </Panel>
-              <PathIcon Data="{StaticResource IconChevronDown}" Width="12" Height="12"
-                        Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
-            </StackPanel>
-          </Button>
+          <!-- Section actions (Books: local import only) -->
+          <ContentControl Grid.Column="2" Content="{Binding CurrentPage}" VerticalAlignment="Center">
+            <ContentControl.DataTemplates>
+              <DataTemplate DataType="vm:BooksPageViewModel">
+                <Button Classes="primary" Content="{loc:Tr books.import}"
+                        Command="{Binding ImportBookCommand}"
+                        ToolTip.Tip="{loc:Tr books.importTip}" />
+              </DataTemplate>
+              <DataTemplate DataType="vm:PageViewModel">
+                <Panel />
+              </DataTemplate>
+            </ContentControl.DataTemplates>
+          </ContentControl>
         </Grid>
       </Border>
 
       <Grid Grid.Row="1">
         <ContentControl Content="{Binding CurrentPage}" />
 
-        <!-- Notifications popover -->
-        <Border IsVisible="{Binding IsNotificationsOpen}" HorizontalAlignment="Right" VerticalAlignment="Top"
-                Width="340" Margin="0,4,34,0" ZIndex="45"
-                Background="{DynamicResource SurfaceElevated}" BorderBrush="{DynamicResource Divider}"
-                BorderThickness="1" CornerRadius="14" Padding="18"
-                BoxShadow="0 18 44 0 #33261D22">
-          <StackPanel Spacing="10">
-            <Grid ColumnDefinitions="*,Auto">
-              <TextBlock Text="{loc:Tr shell.notifications}" Classes="section-title" FontSize="17"
-                         VerticalAlignment="Center" />
-              <Button Grid.Column="1" Classes="icon" Width="28" Height="28" CornerRadius="14"
-                      Command="{Binding CloseNotificationsCommand}">
-                <PathIcon Data="{StaticResource IconClose}" Width="12" Height="12" />
-              </Button>
-            </Grid>
-            <Border Height="1" Background="{DynamicResource DividerSoft}" />
-            <StackPanel HorizontalAlignment="Center" Spacing="8" Margin="0,16,0,12">
-              <Border Width="46" Height="46" CornerRadius="23" Background="{DynamicResource AccentSoft}">
-                <PathIcon Data="{StaticResource IconBell}" Width="22" Height="22"
-                          Foreground="{DynamicResource Accent}"
-                          HorizontalAlignment="Center" VerticalAlignment="Center" />
-              </Border>
-              <TextBlock Text="{loc:Tr shell.noNotifications}" FontWeight="SemiBold" HorizontalAlignment="Center" />
-              <TextBlock Text="{loc:Tr shell.notificationsHint}" Classes="caption" TextWrapping="Wrap"
-                         TextAlignment="Center" MaxWidth="250" HorizontalAlignment="Center" />
-            </StackPanel>
-          </StackPanel>
-        </Border>
-
         <!-- Search results overlay -->
-        <Border IsVisible="{Binding IsSearchPanelOpen}" HorizontalAlignment="Left" VerticalAlignment="Top"
-                Width="560" Margin="34,6,0,0" ZIndex="40"
+        <Border IsVisible="{Binding IsSearchPanelOpen}" HorizontalAlignment="Center" VerticalAlignment="Top"
+                Width="560" Margin="0,6,0,0" ZIndex="40"
                 Background="{DynamicResource SurfaceElevated}" BorderBrush="{DynamicResource Divider}"
                 BorderThickness="1" CornerRadius="14" Padding="12"
                 BoxShadow="0 18 44 0 #33261D22">

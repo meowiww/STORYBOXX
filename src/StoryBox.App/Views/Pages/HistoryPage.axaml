@@ -4,18 +4,7 @@
              x:Class="StoryBox.Views.Pages.HistoryPage">
   <Grid>
     <ScrollViewer VerticalScrollBarVisibility="Auto">
-      <StackPanel Margin="40,26,40,54" Spacing="22" MaxWidth="1500" HorizontalAlignment="Stretch">
-
-        <Grid ColumnDefinitions="*,Auto">
-          <StackPanel Spacing="6">
-            <TextBlock Text="{loc:Tr history.eyebrow}" Classes="eyebrow" />
-            <TextBlock Text="{loc:Tr history.page}" Classes="page-title" />
-            <TextBlock Text="{loc:Tr history.subtitle}"
-                       Classes="muted" TextWrapping="Wrap" MaxWidth="720" />
-          </StackPanel>
-          <Button Grid.Column="1" Classes="ghost" Content="{loc:Tr history.clear}" Command="{Binding ClearHistoryCommand}"
-                  VerticalAlignment="Bottom" />
-        </Grid>
+      <StackPanel Margin="40,20,40,54" Spacing="20" MaxWidth="1500" HorizontalAlignment="Stretch">
 
         <Grid ColumnDefinitions="*,*,*" ColumnSpacing="16">
           <Border Classes="card" Padding="20">
@@ -43,36 +32,52 @@
           <TextBlock Text="{Binding ErrorMessage}" Foreground="{DynamicResource Danger}" TextWrapping="Wrap" />
         </Border>
 
-        <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Divider}"
-                BorderThickness="1" CornerRadius="14" Padding="16">
-          <Grid ColumnDefinitions="*,170,190,Auto" ColumnSpacing="12">
-            <Border Background="{DynamicResource AppBackground}" BorderBrush="{DynamicResource Divider}"
-                    BorderThickness="1" CornerRadius="9">
-              <Grid ColumnDefinitions="Auto,*">
-                <PathIcon Data="{StaticResource IconSearch}" Width="16" Height="16" Margin="12,0,4,0"
-                          Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
-                <TextBox Grid.Column="1" Text="{Binding SearchQuery, Mode=TwoWay}" Background="Transparent"
-                         BorderThickness="0" Watermark="{loc:Tr history.searchPlaceholder}" MinHeight="40" />
-              </Grid>
-            </Border>
-            <ComboBox Grid.Column="1" ItemsSource="{Binding KindOptions}" SelectedItem="{Binding SelectedKind}"
-                      HorizontalAlignment="Stretch">
-              <ComboBox.ItemTemplate>
-                <DataTemplate>
-                  <TextBlock Text="{Binding Label}" />
-                </DataTemplate>
-              </ComboBox.ItemTemplate>
-            </ComboBox>
-            <ComboBox Grid.Column="2" ItemsSource="{Binding RangeOptions}" SelectedItem="{Binding SelectedRange}"
-                      HorizontalAlignment="Stretch">
-              <ComboBox.ItemTemplate>
-                <DataTemplate>
-                  <TextBlock Text="{Binding Label}" />
-                </DataTemplate>
-              </ComboBox.ItemTemplate>
-            </ComboBox>
-            <Button Grid.Column="3" Classes="ghost" Content="{loc:Tr history.reset}" Command="{Binding ClearFiltersCommand}" />
-          </Grid>
+        <!-- History title row + the single filter toggle -->
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+          <Button Classes="ghost" Content="{loc:Tr history.clear}" Command="{Binding ClearHistoryCommand}"
+                  Padding="8,4" HorizontalAlignment="Left" VerticalAlignment="Center" />
+          <Button Grid.Column="1" Classes="filter-pill" Classes.active="{Binding IsFilterOpen}"
+                  Command="{Binding ToggleFiltersCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <PathIcon Data="{StaticResource IconFilter}" Width="14" Height="14" />
+              <TextBlock Text="{loc:Tr common.filters}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+        </Grid>
+
+        <!-- One filter panel: kind, period and one reset -->
+        <Border Classes="filter-panel" IsVisible="{Binding IsFilterOpen}">
+          <StackPanel Spacing="14">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="{loc:Tr common.filters}" Classes="filter-title" VerticalAlignment="Center" />
+              <Button Grid.Column="1" Content="{loc:Tr common.reset}" Classes="filter-reset"
+                      Command="{Binding ClearFiltersCommand}" />
+            </Grid>
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="18">
+              <StackPanel Spacing="4">
+                <TextBlock Text="{loc:Tr common.type}" Classes="filter-label" />
+                <ComboBox Classes="filter-combo" ItemsSource="{Binding KindOptions}"
+                          SelectedItem="{Binding SelectedKind}" HorizontalAlignment="Stretch">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate>
+                      <TextBlock Text="{Binding Label}" />
+                    </DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+              </StackPanel>
+              <StackPanel Grid.Column="1" Spacing="4">
+                <TextBlock Text="{loc:Tr common.period}" Classes="filter-label" />
+                <ComboBox Classes="filter-combo" ItemsSource="{Binding RangeOptions}"
+                          SelectedItem="{Binding SelectedRange}" HorizontalAlignment="Stretch">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate>
+                      <TextBlock Text="{Binding Label}" />
+                    </DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+              </StackPanel>
+            </Grid>
+          </StackPanel>
         </Border>
 
         <Border Classes="card" Padding="44" IsVisible="{Binding !HasItems}">

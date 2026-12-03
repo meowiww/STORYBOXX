@@ -22,7 +22,7 @@ public static class LibraryStatuses
         [WantToRead, CurrentlyReading, Finished, Paused];
 
     public static IReadOnlyList<string> ForMovies { get; } =
-        [WantToWatch, CurrentlyWatching, Watched, Paused];
+        [WantToWatch, CurrentlyWatching, Watched];
 
     public static IReadOnlyList<string> For(ContentType type) =>
         type switch
@@ -32,11 +32,28 @@ public static class LibraryStatuses
             _ => ForMovies
         };
 
+    /// <summary>
+    /// Standard options plus a legacy status already stored on the row. This keeps old
+    /// "Paused" film entries editable without offering an extra choice for new entries.
+    /// </summary>
+    public static IReadOnlyList<string> ForDisplay(ContentType type, string? currentStatus)
+    {
+        var values = For(type).ToList();
+        if (!string.IsNullOrWhiteSpace(currentStatus) &&
+            !values.Contains(currentStatus, StringComparer.OrdinalIgnoreCase))
+        {
+            values.Add(currentStatus);
+        }
+        return values;
+    }
+
     public static string Default(ContentType type) =>
         type == ContentType.Book ? WantToRead : WantToWatch;
 
     public static bool IsValid(ContentType type, string? status) =>
-        status is not null && For(type).Contains(status, StringComparer.OrdinalIgnoreCase);
+        status is not null &&
+        (For(type).Contains(status, StringComparer.OrdinalIgnoreCase) ||
+         string.Equals(status, Paused, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>Maps a library status to "in progress" semantics used by the home page.</summary>
     public static bool IsInProgress(ContentType type, string? status) =>

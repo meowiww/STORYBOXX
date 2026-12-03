@@ -156,6 +156,7 @@ public sealed partial class LibraryPageViewModel : PageViewModel, IContextSearch
             Categories.Add(new LibraryCategory(key, locKey));
         _selectedCategory = Categories[0];
         _selectedCategory.IsSelected = true;
+        RebuildSortOptions();
 
         _debounce.Tick += async (_, _) =>
         {
@@ -170,13 +171,15 @@ public sealed partial class LibraryPageViewModel : PageViewModel, IContextSearch
     public ObservableCollection<NoteDisplay> Notes { get; } = [];
     public ObservableCollection<LibraryCategory> Categories { get; } = [];
 
-    public IReadOnlyList<string> SortOptions { get; } =
+    private static readonly string[] SortKeys =
     [
-        LocalizationService.Instance.T("library.sortRecently"),
-        LocalizationService.Instance.T("library.sortTitle"),
-        LocalizationService.Instance.T("library.sortStatus"),
-        LocalizationService.Instance.T("library.sortProgress")
+        "library.sortRecently",
+        "library.sortTitle",
+        "library.sortStatus",
+        "library.sortProgress"
     ];
+
+    public ObservableCollection<string> SortOptions { get; } = [];
 
     [ObservableProperty] private string _searchQuery = string.Empty;
     [ObservableProperty] private LibraryCategory? _selectedCategory;
@@ -188,6 +191,7 @@ public sealed partial class LibraryPageViewModel : PageViewModel, IContextSearch
     [ObservableProperty] private int _seriesCount;
     [ObservableProperty] private int _noteCount;
     [ObservableProperty] private string _resultText = string.Empty;
+    [ObservableProperty] private bool _isFilterOpen;
     [ObservableProperty] private bool _showNotesOnly;
     [ObservableProperty] private string _notesStatus = string.Empty;
 
@@ -211,7 +215,24 @@ public sealed partial class LibraryPageViewModel : PageViewModel, IContextSearch
     protected override void OnLocaleChanged()
     {
         foreach (var category in Categories) category.RefreshLabel();
+        RebuildSortOptions();
         _ = LoadAsync();
+    }
+
+    private void RebuildSortOptions()
+    {
+        int index = Math.Max(0, SortOptions.IndexOf(SelectedSort));
+        _suppressReload = true;
+        try
+        {
+            SortOptions.Clear();
+            foreach (var key in SortKeys) SortOptions.Add(LocalizationService.Instance.T(key));
+            SelectedSort = SortOptions[Math.Min(index, SortOptions.Count - 1)];
+        }
+        finally
+        {
+            _suppressReload = false;
+        }
     }
 
     private void ScheduleReload()
@@ -268,9 +289,6 @@ public sealed partial class LibraryPageViewModel : PageViewModel, IContextSearch
             var bookFavorites = await bookFavTask;
             var movieFavorites = await movieFavTask;
 
-            var bookStatusOptions = LibraryStatuses.ForBooks.Select(s => new StatusOption(s)).ToList();
-            var filmStatusOptions = LibraryStatuses.ForMovies.Select(s => new StatusOption(s)).ToList();
-
             var rows = new List<LibraryRowViewModel>();
             foreach (var item in library)
             {
@@ -284,7 +302,9 @@ public sealed partial class LibraryPageViewModel : PageViewModel, IContextSearch
                         history?.ProgressPercent ?? 0,
                         history is null ? string.Empty : string.Format(LocalizationService.Instance.T("library.pageOf"),
                             history.LastPage, Math.Max(1, history.TotalPages), history.ProgressPercent.ToString("0")),
-                        bookStatusOptions, bookFavorites.Contains(book.Id), SaveStatusAsync));
+                        LibraryStatuses.ForDisplay(ContentType.Book, item.Status)
+                            .Select(s => new StatusOption(s)).ToList(),
+                        bookFavorites.Contains(book.Id), SaveStatusAsync));
                 }
                 else if (item.ContentType == ContentType.Movie
                          && movies.TryGetValue(item.ContentId, out var movie)
@@ -300,7 +320,8 @@ public sealed partial class LibraryPageViewModel : PageViewModel, IContextSearch
                         history is null ? string.Empty : string.Format(LocalizationService.Instance.T("library.watchedAmount"),
                             TimeSpan.FromSeconds(history.LastPosition).ToString(@"hh\:mm\:ss"),
                             history.ProgressPercent.ToString("0")),
-                        filmStatusOptions,
+                        LibraryStatuses.ForDisplay(ContentType.Movie, item.Status)
+                            .Select(s => new StatusOption(s)).ToList(),
                         movieFavorites.Contains(movie.Id), SaveStatusAsync));
                 }
             }
@@ -454,6 +475,9 @@ public sealed partial class LibraryPageViewModel : PageViewModel, IContextSearch
             _toast.Show(LocalizationService.Instance.T("library.noteDeleteFailed"), ToastKind.Error);
         }
     }
+
+    [RelayCommand]
+    private void ToggleFilters() => IsFilterOpen = !IsFilterOpen;
 
     [RelayCommand]
     private void SelectCategory(LibraryCategory? category)

@@ -55,30 +55,6 @@
       <Setter Property="LetterSpacing" Value="0.8" />
       <Setter Property="Foreground" Value="{DynamicResource TextTertiary}" />
     </Style>
-    <Style Selector="Border.rating-chip">
-      <Setter Property="Background" Value="{DynamicResource Surface}" />
-      <Setter Property="CornerRadius" Value="999" />
-      <Setter Property="Padding" Value="6,3" />
-    </Style>
-    <Style Selector="TextBlock.shelf-title">
-      <Setter Property="FontSize" Value="15" />
-      <Setter Property="FontWeight" Value="SemiBold" />
-      <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
-      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
-      <Setter Property="MaxLines" Value="2" />
-    </Style>
-    <Style Selector="TextBlock.shelf-meta">
-      <Setter Property="FontSize" Value="11.5" />
-      <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
-      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
-      <Setter Property="MaxLines" Value="1" />
-    </Style>
-    <Style Selector="TextBlock.shelf-line">
-      <Setter Property="FontSize" Value="11.5" />
-      <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
-      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
-      <Setter Property="MaxLines" Value="1" />
-    </Style>
   </UserControl.Styles>
 
   <Grid>
@@ -157,11 +133,11 @@
               <Button Grid.Column="1" Classes="ghost" Command="{Binding BrowseBooksCommand}" Padding="8,6">
                 <StackPanel Orientation="Horizontal" Spacing="6">
                   <TextBlock Text="{loc:Tr home.seeAll}" FontSize="12.5" VerticalAlignment="Center" />
-                  <PathIcon Data="{StaticResource IconArrowRight}" Width="12" Height="12" VerticalAlignment="Center" />
                 </StackPanel>
               </Button>
             </Grid>
-            <ScrollViewer HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
+            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
+                          Margin="0,0,0,4">
               <ItemsControl ItemsSource="{Binding PopularBooks}">
                 <ItemsControl.ItemsPanel>
                   <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="18" /></ItemsPanelTemplate>
@@ -187,11 +163,11 @@
               <Button Grid.Column="1" Classes="ghost" Command="{Binding BrowseMoviesCommand}" Padding="8,6">
                 <StackPanel Orientation="Horizontal" Spacing="6">
                   <TextBlock Text="{loc:Tr home.seeAll}" FontSize="12.5" VerticalAlignment="Center" />
-                  <PathIcon Data="{StaticResource IconArrowRight}" Width="12" Height="12" VerticalAlignment="Center" />
                 </StackPanel>
               </Button>
             </Grid>
-            <ScrollViewer HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
+            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
+                          Margin="0,0,0,4">
               <ItemsControl ItemsSource="{Binding PopularMovies}">
                 <ItemsControl.ItemsPanel>
                   <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="18" /></ItemsPanelTemplate>
@@ -217,11 +193,11 @@
               <Button Grid.Column="1" Classes="ghost" Command="{Binding BrowseAllTasteCommand}" Padding="8,6">
                 <StackPanel Orientation="Horizontal" Spacing="6">
                   <TextBlock Text="{loc:Tr home.seeAll}" FontSize="12.5" VerticalAlignment="Center" />
-                  <PathIcon Data="{StaticResource IconArrowRight}" Width="12" Height="12" VerticalAlignment="Center" />
                 </StackPanel>
               </Button>
             </Grid>
-            <ScrollViewer HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
+            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
+                          Margin="0,0,0,4">
               <ItemsControl ItemsSource="{Binding TasteItems}">
                 <ItemsControl.ItemsPanel>
                   <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="18" /></ItemsPanelTemplate>

@@ -5,41 +5,98 @@
              x:Class="StoryBox.Views.Pages.BooksPage">
   <Grid>
     <ScrollViewer VerticalScrollBarVisibility="Auto">
-      <StackPanel Margin="38,14,38,52" Spacing="20" MaxWidth="1560" HorizontalAlignment="Stretch">
+      <StackPanel Margin="38,10,38,52" Spacing="18" MaxWidth="1560" HorizontalAlignment="Stretch">
 
-        <!-- Header: title + count + inline search + import -->
-        <Grid ColumnDefinitions="*,Auto">
-          <StackPanel Spacing="4">
-            <TextBlock Text="{loc:Tr books.page}" Classes="page-title" />
-            <Border Classes="count-badge" IsVisible="{Binding HasResults}">
-              <TextBlock Text="{Binding Cards.Count, StringFormat='{}{0}'}" Classes="count-badge-text" />
-            </Border>
-          </StackPanel>
-          <Border Classes="search-wrap" Grid.ColumnSpan="2" Grid.Column="0" Height="44"
-                  VerticalAlignment="Center">
-            <Grid ColumnDefinitions="Auto,*">
-              <PathIcon Data="{StaticResource IconSearch}" Width="17" Height="17" Margin="16,0,8,0"
-                        Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
-              <TextBox Grid.Column="1" Text="{Binding SearchQuery, Mode=TwoWay}" Background="Transparent"
-                       BorderThickness="0" Watermark="{loc:Tr books.searchHint}"
-                       MinHeight="40" Padding="4,0" VerticalContentAlignment="Center" />
+        <!-- Catalogue title row + the single filter toggle -->
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+          <TextBlock Text="{loc:Tr catalog.books}" Classes="section-title" FontSize="20"
+                     FontWeight="Bold" VerticalAlignment="Center" />
+          <Button Grid.Column="1" Classes="filter-pill" Classes.active="{Binding IsFilterOpen}"
+                  Command="{Binding ToggleFiltersCommand}"
+                  ToolTip.Tip="{loc:Tr books.filtersToggle}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <PathIcon Data="{StaticResource IconFilter}" Width="14" Height="14" />
+              <TextBlock Text="{loc:Tr common.filters}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+        </Grid>
+
+        <!-- Single filter panel: status, genres, year, rating, language, sort and one reset -->
+        <Border Classes="filter-panel" IsVisible="{Binding IsFilterOpen}">
+          <StackPanel Spacing="14">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="{loc:Tr common.filters}" Classes="filter-title" VerticalAlignment="Center" />
+              <Button Grid.Column="1" Content="{loc:Tr common.reset}" Classes="filter-reset"
+                      Command="{Binding ClearFiltersCommand}" />
             </Grid>
-          </Border>
-          <Button Grid.Column="1" Classes="import-btn" Command="{Binding ImportBookCommand}"
-                  Content="{loc:Tr books.import}" ToolTip.Tip="{loc:Tr books.importTip}" />
-        </Grid>
 
-        <!-- Filters pill row -->
-        <Grid ColumnDefinitions="*,Auto" Margin="0,8,0,0">
-          <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Bottom">
-            <TextBlock Text="{loc:Tr catalog.books}" Classes="section-title" FontSize="20"
-                       FontWeight="SemiBold" VerticalAlignment="Bottom" />
-            <TextBlock Text="{Binding CatalogueSummary}" Classes="caption" FontSize="12.5"
-                       VerticalAlignment="Bottom" Margin="0,2,0,0" />
+            <Grid ColumnDefinitions="*,*,1.2*" ColumnSpacing="22">
+              <StackPanel Spacing="7">
+                <TextBlock Text="{loc:Tr common.status}" Classes="filter-label" />
+                <ItemsControl ItemsSource="{Binding StatusOptions}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Button Classes="filter-chip" Classes.active="{Binding IsSelected}"
+                              Command="{Binding $parent[UserControl].DataContext.SetStatusCommand}"
+                              CommandParameter="{Binding}" Content="{Binding Label}"
+                              HorizontalAlignment="Left" Margin="0,0,7,7" />
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+
+              <StackPanel Grid.Column="1" Spacing="7">
+                <TextBlock Text="{loc:Tr common.genre}" Classes="filter-label" />
+                <ItemsControl ItemsSource="{Binding Genres}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Button Classes="filter-chip" Classes.active="{Binding IsSelected}"
+                              Command="{Binding ToggleCommand}" Content="{Binding Label}"
+                              Margin="0,0,7,7" />
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+
+              <StackPanel Grid.Column="2" Spacing="10">
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                  <StackPanel Spacing="4">
+                    <TextBlock Text="{loc:Tr books.yearFrom}" Classes="filter-label" />
+                    <TextBox Classes="filter-input" Text="{Binding YearFromText, Mode=TwoWay}" Watermark="1800" MaxLength="4" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="1" Spacing="4">
+                    <TextBlock Text="{loc:Tr books.yearTo}" Classes="filter-label" />
+                    <TextBox Classes="filter-input" Text="{Binding YearToText, Mode=TwoWay}" Watermark="1930" MaxLength="4" />
+                  </StackPanel>
+                </Grid>
+
+                <StackPanel Spacing="4">
+                  <TextBlock Text="{loc:Tr books.rating}" Classes="filter-label" />
+                  <ComboBox Classes="filter-combo" ItemsSource="{Binding RatingOptions}"
+                            SelectedItem="{Binding SelectedRating}" HorizontalAlignment="Stretch" />
+                </StackPanel>
+
+                <StackPanel Spacing="4">
+                  <TextBlock Text="{loc:Tr books.language}" Classes="filter-label" />
+                  <ComboBox Classes="filter-combo" ItemsSource="{Binding Languages}"
+                            SelectedItem="{Binding SelectedLanguage}" HorizontalAlignment="Stretch" />
+                </StackPanel>
+
+                <StackPanel Spacing="4">
+                  <TextBlock Text="{loc:Tr common.sort}" Classes="filter-label" />
+                  <ComboBox Classes="filter-combo" ItemsSource="{Binding SortOptions}"
+                            SelectedItem="{Binding SelectedSort}" HorizontalAlignment="Stretch" />
+                </StackPanel>
+              </StackPanel>
+            </Grid>
           </StackPanel>
-          <Button Grid.Column="1" Classes="filter-pill" Command="{Binding ToggleFiltersCommand}"
-                  Content="{Binding ActiveFilterText}" Padding="16,6" HorizontalAlignment="Right" />
-        </Grid>
+        </Border>
 
         <Border IsVisible="{Binding HasError}" Background="{DynamicResource DangerSoft}" CornerRadius="10" Padding="16">
           <StackPanel Orientation="Horizontal" Spacing="10">
@@ -48,30 +105,14 @@
           </StackPanel>
         </Border>
 
-        <!-- Section heading + link -->
-        <Grid ColumnDefinitions="*,Auto" Margin="0,10,0,4">
-          <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-            <TextBlock Text="{loc:Tr catalog.books}" Classes="section-title" FontSize="20"
-                       FontWeight="SemiBold" VerticalAlignment="Center" />
-            <TextBlock Text="{loc:Tr catalog.booksNote}" Classes="caption" FontSize="12.5"
-                       VerticalAlignment="Center" />
-          </StackPanel>
-          <Button Grid.Column="1" Classes="ghost" Command="{Binding BrowseAllTasteCommand}" Padding="8,6">
-            <StackPanel Orientation="Horizontal" Spacing="6">
-              <TextBlock Text="{loc:Tr catalog.openShelf}" FontSize="12.5" VerticalAlignment="Center" />
-              <PathIcon Data="{StaticResource IconArrowRight}" Width="12" Height="12" VerticalAlignment="Center" />
-            </StackPanel>
-          </Button>
-        </Grid>
-
-        <!-- Cards -->
+        <!-- Single card grid -->
         <ItemsControl ItemsSource="{Binding Cards}" IsVisible="{Binding HasResults}">
           <ItemsControl.ItemsPanel>
-            <ItemsPanelTemplate><WrapPanel ItemWidth="150" ItemHeight="252" /></ItemsPanelTemplate>
+            <ItemsPanelTemplate><WrapPanel ItemWidth="188" ItemHeight="360" /></ItemsPanelTemplate>
           </ItemsControl.ItemsPanel>
           <ItemsControl.ItemTemplate>
             <DataTemplate>
-              <Border Margin="0,0,18,26"><controls:BookCard /></Border>
+              <Border Margin="0,0,18,26"><controls:BookCard CardWidth="170" CoverHeight="255" /></Border>
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
@@ -85,48 +126,9 @@
                        TextAlignment="Center" MaxWidth="460" />
           </StackPanel>
         </Border>
-
-        <!-- Filter popover -->
-        <Popup IsOpen="{Binding IsFilterOpen}" Placement="Bottom"
-               PlacementAnchor="BottomRight" HorizontalOffset="-300" VerticalOffset="8">
-          <Border Classes="card" Width="336" Padding="18" Background="{DynamicResource Surface}">
-            <StackPanel Spacing="16">
-              <TextBlock Text="{loc:Tr common.filters}" Classes="section-title" FontSize="16" />
-
-              <StackPanel Spacing="8">
-                <TextBlock Text="{loc:Tr common.status}" Classes="eyebrow" FontSize="10" />
-                <ItemsControl ItemsSource="{Binding StatusOptions}">
-                  <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate><WrapPanel ItemWidth="108" ItemHeight="34" /></ItemsPanelTemplate>
-                  </ItemsControl.ItemsPanel>
-                  <ItemsControl.ItemTemplate>
-                    <DataTemplate>
-                      <Button Classes="chip" Classes.active="{Binding IsSelected}"
-                              Command="{Binding $parent[UserControl].DataContext.SetStatusCommand}"
-                              CommandParameter="{Binding}" Content="{Binding Label}" />
-                    </DataTemplate>
-                  </ItemsControl.ItemTemplate>
-                </ItemsControl>
-              </StackPanel>
-
-              <StackPanel Spacing="8">
-                <TextBlock Text="{loc:Tr common.sort}" Classes="eyebrow" FontSize="10" />
-                <ComboBox ItemsSource="{Binding SortOptions}" SelectedItem="{Binding SelectedSort}"
-                          HorizontalAlignment="Stretch" MinHeight="36" />
-              </StackPanel>
-
-              <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
-                <Button Content="{loc:Tr common.reset}" Classes="secondary"
-                        Command="{Binding ClearFiltersCommand}" Padding="12,6" />
-                <Button Content="{loc:Tr common.cancel}" Classes="secondary"
-                        Command="{Binding ToggleFiltersCommand}" Padding="12,6" />
-              </StackPanel>
-            </StackPanel>
-          </Border>
-        </Popup>
-
-        <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" Height="2" VerticalAlignment="Top" />
       </StackPanel>
     </ScrollViewer>
+
+    <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" Height="2" VerticalAlignment="Top" />
   </Grid>
 </UserControl>

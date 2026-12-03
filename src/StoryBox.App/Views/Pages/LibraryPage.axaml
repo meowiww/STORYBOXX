@@ -4,39 +4,25 @@
              x:Class="StoryBox.Views.Pages.LibraryPage">
   <Grid>
     <ScrollViewer VerticalScrollBarVisibility="Auto">
-      <StackPanel Margin="40,26,40,54" Spacing="22" MaxWidth="1560" HorizontalAlignment="Stretch">
-
-        <Grid ColumnDefinitions="*,Auto">
-          <StackPanel Spacing="6">
-            <TextBlock Text="{loc:Tr library.eyebrow}" Classes="eyebrow" />
-            <TextBlock Text="{loc:Tr library.title}" Classes="page-title" />
-            <TextBlock Text="{loc:Tr library.subtitle}"
-                       Classes="muted" TextWrapping="Wrap" MaxWidth="720" />
-          </StackPanel>
-          <Button Grid.Column="1" Classes="secondary" Content="{loc:Tr library.refresh}"
-                  Command="{Binding RefreshCommand}" VerticalAlignment="Bottom" />
-        </Grid>
+      <StackPanel Margin="40,20,40,54" Spacing="20" MaxWidth="1560" HorizontalAlignment="Stretch">
 
         <Grid ColumnDefinitions="*,*,*" ColumnSpacing="16">
           <Border Classes="card" Padding="20">
             <StackPanel Spacing="5">
               <TextBlock Text="{loc:Tr library.booksKept}" Classes="eyebrow" FontSize="10" />
               <TextBlock Text="{Binding BookCount}" FontFamily="{DynamicResource SerifFont}" FontSize="34" />
-              <TextBlock Text="{loc:Tr library.onShelf}" Classes="caption" />
             </StackPanel>
           </Border>
           <Border Grid.Column="1" Classes="card" Padding="20">
             <StackPanel Spacing="5">
               <TextBlock Text="{loc:Tr library.filmsKept}" Classes="eyebrow" FontSize="10" />
               <TextBlock Text="{Binding MovieCount}" FontFamily="{DynamicResource SerifFont}" FontSize="34" />
-              <TextBlock Text="{loc:Tr library.inScreening}" Classes="caption" />
             </StackPanel>
           </Border>
           <Border Grid.Column="2" Classes="card" Padding="20">
             <StackPanel Spacing="5">
               <TextBlock Text="{loc:Tr library.notes}" Classes="eyebrow" FontSize="10" />
               <TextBlock Text="{Binding NoteCount}" FontFamily="{DynamicResource SerifFont}" FontSize="34" />
-              <TextBlock Text="{loc:Tr library.private}" Classes="caption" />
             </StackPanel>
           </Border>
         </Grid>
@@ -45,60 +31,54 @@
           <TextBlock Text="{Binding ErrorMessage}" Foreground="{DynamicResource Danger}" TextWrapping="Wrap" />
         </Border>
 
-        <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Divider}"
-                BorderThickness="1" CornerRadius="14" Padding="16">
+        <!-- Shelf title row + the single filter toggle -->
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+          <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+            <TextBlock Text="{Binding ResultText}" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center" />
+            <Button Classes="ghost" Content="{loc:Tr library.refresh}" Command="{Binding RefreshCommand}"
+                    Padding="8,4" />
+          </StackPanel>
+          <Button Grid.Column="1" Classes="filter-pill" Classes.active="{Binding IsFilterOpen}"
+                  Command="{Binding ToggleFiltersCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <PathIcon Data="{StaticResource IconFilter}" Width="14" Height="14" />
+              <TextBlock Text="{loc:Tr common.filters}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+        </Grid>
+
+        <!-- One filter panel: category, sort and one reset -->
+        <Border Classes="filter-panel" IsVisible="{Binding IsFilterOpen}">
           <StackPanel Spacing="14">
-            <Grid ColumnDefinitions="Auto,*,Auto">
-              <StackPanel Orientation="Horizontal" Spacing="6">
-                <Button Classes="chip" Classes.active="{Binding !ShowNotesOnly}" Content="{loc:Tr library.shelf}"
-                        Command="{Binding ShowShelfCommand}" />
-                <Button Classes="chip" Classes.active="{Binding ShowNotesOnly}" Content="{loc:Tr library.notesTab}"
-                        Command="{Binding ShowNotesCommand}" />
-              </StackPanel>
-              <Button Grid.Column="2" Classes="ghost" Content="{loc:Tr library.clearFilters}"
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="{loc:Tr common.filters}" Classes="filter-title" VerticalAlignment="Center" />
+              <Button Grid.Column="1" Content="{loc:Tr common.reset}" Classes="filter-reset"
                       Command="{Binding ClearFiltersCommand}" />
             </Grid>
 
-            <ItemsControl ItemsSource="{Binding Categories}" IsVisible="{Binding !ShowNotesOnly}">
-              <ItemsControl.ItemsPanel>
-                <ItemsPanelTemplate>
-                  <WrapPanel Orientation="Horizontal" />
-                </ItemsPanelTemplate>
-              </ItemsControl.ItemsPanel>
-              <ItemsControl.ItemTemplate>
-                <DataTemplate>
-                  <Button Classes="chip" Classes.active="{Binding IsSelected}" Content="{Binding Label}"
-                          Margin="0,0,8,8"
-                          Command="{Binding $parent[ItemsControl].DataContext.SelectCategoryCommand}"
-                          CommandParameter="{Binding}" />
-                </DataTemplate>
-              </ItemsControl.ItemTemplate>
-            </ItemsControl>
-
-            <Grid ColumnDefinitions="*,220" ColumnSpacing="12" IsVisible="{Binding !ShowNotesOnly}">
-              <Border Background="{DynamicResource AppBackground}" BorderBrush="{DynamicResource Divider}"
-                      BorderThickness="1" CornerRadius="9">
-                <Grid ColumnDefinitions="Auto,*">
-                  <PathIcon Data="{StaticResource IconSearch}" Width="16" Height="16" Margin="12,0,4,0"
-                            Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
-                  <TextBox Grid.Column="1" Text="{Binding SearchQuery, Mode=TwoWay}" Background="Transparent"
-                           BorderThickness="0" Watermark="{loc:Tr library.searchPlaceholder}" MinHeight="40" />
-                </Grid>
-              </Border>
-              <ComboBox Grid.Column="1" ItemsSource="{Binding SortOptions}" SelectedItem="{Binding SelectedSort}"
-                        HorizontalAlignment="Stretch" />
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="18">
+              <StackPanel Spacing="4">
+                <TextBlock Text="{loc:Tr library.category}" Classes="filter-label" />
+                <ComboBox Classes="filter-combo" ItemsSource="{Binding Categories}"
+                          SelectedItem="{Binding SelectedCategory}" HorizontalAlignment="Stretch">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate>
+                      <TextBlock Text="{Binding Label}" />
+                    </DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+              </StackPanel>
+              <StackPanel Grid.Column="1" Spacing="4">
+                <TextBlock Text="{loc:Tr common.sort}" Classes="filter-label" />
+                <ComboBox Classes="filter-combo" ItemsSource="{Binding SortOptions}"
+                          SelectedItem="{Binding SelectedSort}" HorizontalAlignment="Stretch" />
+              </StackPanel>
             </Grid>
           </StackPanel>
         </Border>
 
         <!-- Shelf -->
-        <StackPanel Spacing="12" IsVisible="{Binding !ShowNotesOnly}">
-          <StackPanel Orientation="Horizontal" Spacing="10">
-            <TextBlock Text="{Binding ResultText}" FontWeight="SemiBold" FontSize="13" />
-            <Border Classes="divider" Width="1" Height="14" />
-            <TextBlock Text="{loc:Tr library.statuses}" Classes="caption" />
-          </StackPanel>
-
+        <StackPanel Spacing="12">
           <Border Classes="card" Padding="44" IsVisible="{Binding !HasItems}">
             <StackPanel Spacing="10" HorizontalAlignment="Center">
               <PathIcon Data="{StaticResource IconLibrary}" Width="34" Height="34" Foreground="{DynamicResource Accent}" />
@@ -176,56 +156,6 @@
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
-        </StackPanel>
-
-        <!-- Notes -->
-        <StackPanel Spacing="12" IsVisible="{Binding ShowNotesOnly}">
-          <StackPanel Orientation="Horizontal" Spacing="10">
-            <TextBlock Text="{Binding NotesStatus}" FontWeight="SemiBold" FontSize="13" />
-            <Border Classes="divider" Width="1" Height="14" />
-            <TextBlock Text="{loc:Tr library.notesStored}" Classes="caption" />
-          </StackPanel>
-
-          <Border Classes="card" Padding="44" IsVisible="{Binding !HasNotes}">
-            <StackPanel Spacing="10" HorizontalAlignment="Center">
-              <PathIcon Data="{StaticResource IconNote}" Width="34" Height="34" Foreground="{DynamicResource Accent}" />
-              <TextBlock Text="{loc:Tr library.notesEmpty}" Classes="section-title" HorizontalAlignment="Center" />
-              <TextBlock Text="{loc:Tr library.notesEmptyHint}"
-                         Classes="muted" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="460" />
-              <Button Classes="primary" Content="{loc:Tr library.browseBooks}" Command="{Binding BrowseBooksCommand}" Margin="0,6,0,0" />
-            </StackPanel>
-          </Border>
-
-          <Border Classes="card" Padding="22" IsVisible="{Binding HasNotes}">
-            <ItemsControl ItemsSource="{Binding Notes}">
-              <ItemsControl.ItemTemplate>
-                <DataTemplate>
-                  <Border BorderBrush="{DynamicResource DividerSoft}" BorderThickness="0,0,0,1" Padding="2,14">
-                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
-                      <StackPanel Spacing="5">
-                        <StackPanel Orientation="Horizontal" Spacing="9">
-                          <TextBlock Text="{Binding BookTitle}" FontWeight="SemiBold" FontSize="13" />
-                          <TextBlock Text="{Binding Note.PagePosition, StringFormat={}{0}}" Classes="caption"
-                                     Foreground="{DynamicResource Accent}" />
-                        </StackPanel>
-                        <TextBlock Text="{Binding Note.Text}" TextWrapping="Wrap" FontFamily="{DynamicResource SerifFont}"
-                                   FontSize="13.5" MaxLines="4" TextTrimming="CharacterEllipsis" />
-                        <TextBlock Text="{Binding Note.UpdatedAt, StringFormat={}{0:dd MMM yyyy}}" Classes="caption" FontSize="10.5" />
-                      </StackPanel>
-                      <Button Grid.Column="1" Classes="ghost" Content="{loc:Tr library.read}"
-                              Command="{Binding $parent[ItemsControl].DataContext.OpenNoteCommand}"
-                              CommandParameter="{Binding}" VerticalAlignment="Center" />
-                      <Button Grid.Column="2" Classes="icon" Width="30" Height="30" CornerRadius="15"
-                              Command="{Binding $parent[ItemsControl].DataContext.DeleteNoteCommand}"
-                              CommandParameter="{Binding}" ToolTip.Tip="{loc:Tr library.deleteNote}" VerticalAlignment="Center">
-                        <PathIcon Data="{StaticResource IconTrash}" Width="14" Height="14" />
-                      </Button>
-                    </Grid>
-                  </Border>
-                </DataTemplate>
-              </ItemsControl.ItemTemplate>
-            </ItemsControl>
-          </Border>
         </StackPanel>
       </StackPanel>
     </ScrollViewer>

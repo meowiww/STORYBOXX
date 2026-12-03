@@ -60,6 +60,7 @@ public sealed partial class BooksPageViewModel : PageViewModel, IContextSearchPa
 
         Languages.Add(LocalizationService.Instance.T("books.anyLanguage"));
         _selectedLanguage = LocalizationService.Instance.T("books.anyLanguage");
+        RebuildRatingOptions();
         _debounce.Tick += async (_, _) =>
         {
             _debounce.Stop();
@@ -71,13 +72,39 @@ public sealed partial class BooksPageViewModel : PageViewModel, IContextSearchPa
 
     protected override void OnLocaleChanged()
     {
-        SelectedLanguage = LocalizationService.Instance.T("books.anyLanguage");
-        SelectedRating = LocalizationService.Instance.T("books.anyRating");
-        Languages.Clear();
-        Languages.Add(LocalizationService.Instance.T("books.anyLanguage"));
+        string anyLanguage = LocalizationService.Instance.T("books.anyLanguage");
+        var realLanguages = Languages.Skip(1).ToList();
+
+        _suppressReload = true;
+        try
+        {
+            Languages.Clear();
+            Languages.Add(anyLanguage);
+            foreach (var language in realLanguages) Languages.Add(language);
+            SelectedLanguage = anyLanguage;
+            RebuildRatingOptions();
+        }
+        finally
+        {
+            _suppressReload = false;
+        }
+
         foreach (var option in SortOptions) option.RefreshLabel();
         foreach (var option in StatusOptions) option.RefreshLabel();
         foreach (var genre in Genres) genre.RefreshLabel();
+        if (!IsOnlineBusy) OnlineStatus = LocalizationService.Instance.T("books.onlineStatus");
+    }
+
+    private void RebuildRatingOptions()
+    {
+        string current = SelectedRating;
+        string any = LocalizationService.Instance.T("books.anyRating");
+        RatingOptions.Clear();
+        RatingOptions.Add(any);
+        RatingOptions.Add("3.0+");
+        RatingOptions.Add("4.0+");
+        RatingOptions.Add("4.5+");
+        SelectedRating = RatingOptions.Contains(current) ? current : any;
     }
 
     public ObservableCollection<BookCardViewModel> Cards { get; } = [];
@@ -101,7 +128,7 @@ public sealed partial class BooksPageViewModel : PageViewModel, IContextSearchPa
         new(LibraryStatuses.WantToRead, "catalog.statusWantToRead"),
         new("Favorites", "common.favorites")
     ];
-    public IReadOnlyList<string> RatingOptions { get; } = [LocalizationService.Instance.T("books.anyRating"), "3.0+", "4.0+", "4.5+"];
+    public ObservableCollection<string> RatingOptions { get; } = [];
 
     [ObservableProperty] private string _searchQuery = string.Empty;
     [ObservableProperty] private LocalizedOption _selectedSort;
@@ -119,7 +146,7 @@ public sealed partial class BooksPageViewModel : PageViewModel, IContextSearchPa
 
     [ObservableProperty] private bool _isOnlinePanelOpen;
     [ObservableProperty] private string _onlineQuery = string.Empty;
-    [ObservableProperty] private string _onlineStatus = "Search Open Library for books that are not on the local shelf.";
+    [ObservableProperty] private string _onlineStatus = LocalizationService.Instance.T("books.onlineStatus");
     [ObservableProperty] private bool _isOnlineBusy;
     [ObservableProperty] private bool _hasOnlineResults;
     [ObservableProperty] private bool _isOffline;

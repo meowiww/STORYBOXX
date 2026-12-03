@@ -83,6 +83,7 @@ public sealed partial class MovieDetailsPageViewModel : PageViewModel
     [ObservableProperty] private string _licensingNote = string.Empty;
     [ObservableProperty] private string _bookmarksCountText = LocalizationService.Instance.T("bookDetails.noBookmarksYet");
     [ObservableProperty] private bool _hasVideo;
+    [ObservableProperty] private bool _videoFileMissing;
     [ObservableProperty] private bool _isSeriesContent;
     [ObservableProperty] private Movie? _selectedEpisode;
 
@@ -91,8 +92,7 @@ public sealed partial class MovieDetailsPageViewModel : PageViewModel
     public ObservableCollection<Movie> Episodes { get; } = [];
     public ObservableCollection<int> Seasons { get; } = [];
     public ObservableCollection<Movie> SeasonEpisodes { get; } = [];
-    public IReadOnlyList<StatusOption> StatusOptions { get; } =
-        LibraryStatuses.ForMovies.Select(s => new StatusOption(s)).ToList();
+    public ObservableCollection<StatusOption> StatusOptions { get; } = [];
 
     [ObservableProperty] private int? _selectedSeasonNumber;
 
@@ -110,7 +110,10 @@ public sealed partial class MovieDetailsPageViewModel : PageViewModel
     public string HeaderKind => IsSeriesContent
         ? LocalizationService.Instance.T("movieDetails.series")
         : LocalizationService.Instance.T("movieDetails.film");
-    public string DirectorLine => Movie is null ? string.Empty : string.Format(LocalizationService.Instance.T("movieDetails.directedBy"), Movie.Director);
+    public string DirectorLine => Movie is null || string.IsNullOrWhiteSpace(Movie.Director)
+        ? string.Empty
+        : string.Format(LocalizationService.Instance.T("movieDetails.directedBy"), Movie.Director);
+    public bool HasDirectorLine => !string.IsNullOrEmpty(DirectorLine);
     public string GenreLine => Movie is null ? string.Empty : string.Join(" · ", Movie.GenreList.DefaultIfEmpty(Movie.Genre));
     public string YearLine => Movie?.YearText ?? string.Empty;
     public string RuntimeLine => Movie?.RuntimeText ?? string.Empty;
@@ -142,8 +145,12 @@ public sealed partial class MovieDetailsPageViewModel : PageViewModel
     public bool HasSeasonCountText => IsSeriesContent && Seasons.Count > 0;
     public string PlayLabel => HasVideo
         ? (IsSeriesContent ? LocalizationService.Instance.T("movieDetails.playEpisode") : LocalizationService.Instance.T("movieDetails.playFilm"))
-        : LocalizationService.Instance.T("movieDetails.noVideoAttached");
-    public string VideoNote => Movie?.VideoNote ?? LocalizationService.Instance.T("movieDetails.noLocalVideo");
+        : VideoFileMissing
+            ? LocalizationService.Instance.T("movieDetails.videoFileMissing")
+            : LocalizationService.Instance.T("movieDetails.noVideoAttached");
+    public string VideoNote => HasVideo
+        ? LocalizationService.Instance.T("movieDetails.localVideo")
+        : LocalizationService.Instance.T("movieDetails.noLocalVideo");
 
     private static string BookmarkCountText(int count) => count switch
     {
@@ -156,6 +163,7 @@ public sealed partial class MovieDetailsPageViewModel : PageViewModel
     {
         OnPropertyChanged(nameof(Title));
         OnPropertyChanged(nameof(DirectorLine));
+        OnPropertyChanged(nameof(HasDirectorLine));
         OnPropertyChanged(nameof(GenreLine));
         OnPropertyChanged(nameof(YearLine));
         OnPropertyChanged(nameof(RuntimeLine));
@@ -170,6 +178,7 @@ public sealed partial class MovieDetailsPageViewModel : PageViewModel
 
     partial void OnPosterImageChanged(Bitmap? value) => HasPoster = value is not null;
     partial void OnHasVideoChanged(bool value) => OnPropertyChanged(nameof(PlayLabel));
+    partial void OnVideoFileMissingChanged(bool value) => OnPropertyChanged(nameof(PlayLabel));
     partial void OnIsSeriesContentChanged(bool value)
     {
         OnPropertyChanged(nameof(HeaderKind));
@@ -188,6 +197,7 @@ public sealed partial class MovieDetailsPageViewModel : PageViewModel
     protected override void OnLocaleChanged()
     {
         OnPropertyChanged(nameof(DirectorLine));
+        OnPropertyChanged(nameof(HasDirectorLine));
         OnPropertyChanged(nameof(RatingLine));
         OnPropertyChanged(nameof(CastLine));
         OnPropertyChanged(nameof(PlayLabel));
@@ -237,6 +247,7 @@ public sealed partial class MovieDetailsPageViewModel : PageViewModel
             IsFavorite = state.MovieFavoriteIds.Contains(movie.Id);
             var item = IsInLibrary ? await _library.GetAsync(ContentType.Movie, movie.Id) : null;
             LibraryStatus = item?.Status ?? LibraryStatuses.WantToWatch;
+            RefreshStatusOptions(LibraryStatus);
             SelectedStatusOption = StatusOptions.FirstOrDefault(o => o.Value == LibraryStatus);
             _loading = false;
 
@@ -270,13 +281,17 @@ public sealed partial class MovieDetailsPageViewModel : PageViewModel
                 : LocalizationService.Instance.T("movieDetails.tmdbEntry");
             LicensingNote = movie.ExternalId == "storybox-demo:big-buck-bunny-2008"
                 ? LocalizationService.Instance.T("movieDetails.licensingBbb")
-                : movie.IsDemo
-                    ? LocalizationService.Instance.T("movieDetails.licensingDemo")
-                    : LocalizationService.Instance.T("movieDetails.licensingTmdb");
+                : movie.IsDemo && movie.HasVideo
+                    ? LocalizationService.Instance.T("movieDetails.licensingBundled")
+                    : movie.IsDemo
+                        ? LocalizationService.Instance.T("movieDetails.licensingDemo")
+                        : LocalizationService.Instance.T("movieDetails.licensingTmdb");
 
-            HasVideo = !string.IsNullOrWhiteSpace(movie.VideoPath) && _paths.ResolveReadableFile(movie.VideoPath) is not null;
+            bool hasAttached = !string.IsNullOrWhiteSpace(movie.VideoPath);
+            HasVideo = hasAttached && _paths.ResolveReadableFile(movie.VideoPath) is not null;
+            VideoFileMissing = hasAttached && !HasVideo;
             var progress = await _progress.GetWatchingAsync(movie.Id);
-            if (progress is not null && progress.PositionSeconds > 0)
+            if (progress is not null && progress.PositionSeconds > 0 && progress.ProgressPercent < 99)
             {
                 HasProgress = true;
                 ResumeSeconds = progress.PositionSeconds;
@@ -319,6 +334,13 @@ public sealed partial class MovieDetailsPageViewModel : PageViewModel
         }
     }
 
+    private void RefreshStatusOptions(string? currentStatus)
+    {
+        StatusOptions.Clear();
+        foreach (var value in LibraryStatuses.ForDisplay(ContentType.Movie, currentStatus))
+            StatusOptions.Add(new StatusOption(value));
+    }
+
     private void UpdateSeasonEpisodes()
     {
         SeasonEpisodes.Clear();
@@ -337,7 +359,9 @@ public sealed partial class MovieDetailsPageViewModel : PageViewModel
         bool hasVideo = !string.IsNullOrWhiteSpace(episode.VideoPath) && _paths.ResolveReadableFile(episode.VideoPath) is not null;
         if (!hasVideo)
         {
-            _toast.Show(LocalizationService.Instance.T("movieDetails.attachBeforePlay"), ToastKind.Info);
+            _toast.Show(LocalizationService.Instance.T(string.IsNullOrWhiteSpace(episode.VideoPath)
+                ? "movieDetails.noVideoAttached"
+                : "movieDetails.missingVideo"), ToastKind.Info);
             return;
         }
         await _navigation.OpenPlayerAsync(episode.Id, null);
@@ -362,19 +386,20 @@ public sealed partial class MovieDetailsPageViewModel : PageViewModel
         }
         if (target is null) return;
 
-        bool hasVideo = !string.IsNullOrWhiteSpace(target.VideoPath) && _paths.ResolveReadableFile(target.VideoPath) is not null;
+        bool hasAttached = !string.IsNullOrWhiteSpace(target.VideoPath);
+        bool hasVideo = hasAttached && _paths.ResolveReadableFile(target.VideoPath) is not null;
         if (!hasVideo)
         {
-            bool attach = await _dialogs.ConfirmAsync(
-                LocalizationService.Instance.T("movieDetails.noVideoTitle"),
-                LocalizationService.Instance.T("movieDetails.noVideoBody"),
-                LocalizationService.Instance.T("movieDetails.chooseVideo"));
-            if (attach) await AttachVideoAsync(target);
+            _toast.Show(LocalizationService.Instance.T(hasAttached
+                ? "movieDetails.missingVideo"
+                : "movieDetails.noVideoAttached"), ToastKind.Info);
             return;
         }
 
         var progress = await _progress.GetWatchingAsync(target.Id);
-        double resumeSeconds = progress is not null && progress.PositionSeconds > 0 ? progress.PositionSeconds : 0;
+        double resumeSeconds = progress is not null && progress.PositionSeconds > 0 && progress.ProgressPercent < 99
+            ? progress.PositionSeconds
+            : 0;
         await _navigation.OpenPlayerAsync(target.Id, resumeSeconds > 0 ? resumeSeconds : null);
     }
 
@@ -407,7 +432,7 @@ public sealed partial class MovieDetailsPageViewModel : PageViewModel
             }
 
             movie.VideoPath = Path.GetFullPath(path);
-            movie.VideoNote = string.Format(LocalizationService.Instance.T("movieDetails.videoAttachedNote"), Path.GetFileName(path));
+            movie.VideoNote = LocalizationService.Instance.T("movieDetails.localVideo");
             await _movies.UpdateAsync(movie);
             HasVideo = true;
             OnPropertyChanged(nameof(VideoNote));
@@ -493,12 +518,12 @@ public sealed partial class MovieDetailsPageViewModel : PageViewModel
         if (Movie is null) return;
         if (ReviewRating is < 1 or > 5)
         {
-            _toast.Show("Choose a rating from 1 to 5 stars.", ToastKind.Info);
+            _toast.Show(LocalizationService.Instance.T("movieDetails.ratingRequired"), ToastKind.Info);
             return;
         }
         if (ReviewText.Length > 2000)
         {
-            _toast.Show("A review can be up to 2,000 characters.", ToastKind.Info);
+            _toast.Show(LocalizationService.Instance.T("movieDetails.reviewTooLong"), ToastKind.Info);
             return;
         }
 
@@ -508,12 +533,14 @@ public sealed partial class MovieDetailsPageViewModel : PageViewModel
             ReviewRating = review.Rating;
             ReviewText = review.Text;
             HasReview = true;
-            _toast.Show(created ? "Review saved." : "Review updated.", ToastKind.Success);
+            _toast.Show(LocalizationService.Instance.T(created
+                ? "movieDetails.reviewSaved"
+                : "movieDetails.reviewUpdated"), ToastKind.Success);
         }
         catch (Exception ex)
         {
             Logger.Log($"Movie review save failed: {ex}");
-            _toast.Show("The review could not be saved.", ToastKind.Error);
+            _toast.Show(LocalizationService.Instance.T("movieDetails.reviewSaveFailed"), ToastKind.Error);
         }
     }
 
@@ -521,20 +548,22 @@ public sealed partial class MovieDetailsPageViewModel : PageViewModel
     private async Task DeleteReviewAsync()
     {
         if (Movie is null || !HasReview) return;
-        if (!await _dialogs.ConfirmAsync("Delete review", "Remove your rating and review for this film?",
-                "Delete review", danger: true)) return;
+        if (!await _dialogs.ConfirmAsync(
+                LocalizationService.Instance.T("movieDetails.deleteReviewTitle"),
+                LocalizationService.Instance.T("movieDetails.deleteReviewConfirm"),
+                LocalizationService.Instance.T("movieDetails.deleteReviewButton"), danger: true)) return;
         try
         {
             await _reviews.DeleteForContentAsync(ContentType.Movie, Movie.Id);
             HasReview = false;
             ReviewRating = 0;
             ReviewText = string.Empty;
-            _toast.Show("Review removed.", ToastKind.Info);
+            _toast.Show(LocalizationService.Instance.T("movieDetails.reviewRemoved"), ToastKind.Info);
         }
         catch (Exception ex)
         {
             Logger.Log($"Movie review delete failed: {ex}");
-            _toast.Show("The review could not be removed.", ToastKind.Error);
+            _toast.Show(LocalizationService.Instance.T("movieDetails.reviewRemoveFailed"), ToastKind.Error);
         }
     }
 
@@ -546,16 +575,18 @@ public sealed partial class MovieDetailsPageViewModel : PageViewModel
         try
         {
             var bookmark = await _bookmarks.CreateAsync(ContentType.Movie, Movie.Id, position,
-                position > 0 ? TimeSpan.FromSeconds(position).ToString(@"hh\:mm\:ss") : "Start");
+                position > 0
+                    ? TimeSpan.FromSeconds(position).ToString(@"hh\:mm\:ss")
+                    : LocalizationService.Instance.T("movieDetails.bookmarkStart"));
             Bookmarks.Insert(0, new BookmarkItemViewModel(bookmark, Movie.Title));
             BookmarksCountText = BookmarkCountText(Bookmarks.Count);
             OnPropertyChanged(nameof(HasBookmarks));
-            _toast.Show("Bookmark added.", ToastKind.Success);
+            _toast.Show(LocalizationService.Instance.T("movieDetails.bookmarkAdded"), ToastKind.Success);
         }
         catch (Exception ex)
         {
             Logger.Log($"Movie bookmark add failed: {ex}");
-            _toast.Show("The bookmark could not be saved.", ToastKind.Error);
+            _toast.Show(LocalizationService.Instance.T("movieDetails.bookmarkSaveFailed"), ToastKind.Error);
         }
     }
 
@@ -565,7 +596,7 @@ public sealed partial class MovieDetailsPageViewModel : PageViewModel
         if (item is null || Movie is null) return;
         if (!HasVideo)
         {
-            _toast.Show("Attach a local video before playing this film.", ToastKind.Info);
+            _toast.Show(LocalizationService.Instance.T(VideoFileMissing ? "movieDetails.missingVideo" : "movieDetails.attachBeforePlay"), ToastKind.Info);
             return;
         }
         await _navigation.OpenPlayerAsync(Movie.Id, item.Bookmark.Position);

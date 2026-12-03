@@ -88,6 +88,7 @@ public sealed partial class BookmarksPageViewModel : PageViewModel, IContextSear
     [ObservableProperty] private int _bookCount;
     [ObservableProperty] private int _movieCount;
     [ObservableProperty] private string _resultText = string.Empty;
+    [ObservableProperty] private bool _isFilterOpen;
 
     partial void OnSearchQueryChanged(string value) => RestartDebounce();
     partial void OnSelectedKindChanged(LocalizedOption? value) => _ = LoadAsync();
@@ -207,6 +208,9 @@ public sealed partial class BookmarksPageViewModel : PageViewModel, IContextSear
             _toast.Show(LocalizationService.Instance.T("bookmarks.deleteFailed"), ToastKind.Error);
         }
     }
+
+    [RelayCommand]
+    private void ToggleFilters() => IsFilterOpen = !IsFilterOpen;
 
     [RelayCommand]
     private async Task ClearFiltersAsync()
